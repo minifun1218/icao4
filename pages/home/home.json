@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "ICAO4主页",
+  "navigationBarBackgroundColor": "#1E90FF",
+  "navigationBarTextStyle": "white",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#f5f5f5",
+  "usingComponents": {}
+}
+

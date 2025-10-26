@@ -1,0 +1,198 @@
+<!--pages/vocabulary/vocabulary.wxml-->
+<view class="container">
+  
+  <!-- 步骤1：选择单词或术语 -->
+  <view class="step-one" wx:if="{{currentStep === 1}}">
+    <view class="page-header">
+      <view class="header-title">单词与术语</view>
+      <view class="header-subtitle">选择学习类型</view>
+    </view>
+    
+    <view class="type-list">
+      <view 
+        class="type-item" 
+        wx:for="{{types}}" 
+        wx:key="id"
+        bindtap="selectType"
+        data-type="{{item.id}}">
+        <view class="type-content">
+          <view class="type-main">
+            <view class="type-name">{{item.name}}</view>
+            <view class="type-name-en">{{item.nameEn}}</view>
+          </view>
+          <view class="type-meta">
+            <view class="type-count">{{item.count >= 0 ? item.count + ' 个' : '加载中...'}}</view>
+            <view class="type-arrow">›</view>
+          </view>
+        </view>
+        <view class="type-description">{{item.description}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 步骤2：选择主题 -->
+  <view class="step-two" wx:if="{{currentStep === 2}}">
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="goBack">
+        <view class="back-icon">‹</view>
+        <view class="back-text">返回</view>
+      </view>
+      <view class="nav-title">
+        {{selectedType === 'vocabulary' ? '单词主题' : '术语主题'}}
+      </view>
+      <view class="nav-placeholder"></view>
+    </view>
+    
+    <view class="theme-list">
+      <view 
+        class="theme-item" 
+        wx:for="{{currentThemes}}" 
+        wx:key="id"
+        bindtap="selectTheme"
+        data-id="{{item.id}}"
+        data-name="{{item.name}}">
+        <view class="theme-header">
+          <view class="theme-info">
+            <view class="theme-name">{{item.name}}</view>
+            <view class="theme-name-en">{{item.nameEn}}</view>
+          </view>
+          <view class="theme-count">{{item.completed}}/{{item.count}}</view>
+        </view>
+        <view class="theme-progress-bar">
+          <view class="theme-progress-fill" style="width: {{item.completed / item.count * 100}}%"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 步骤3：学习内容 -->
+  <view class="step-three" wx:if="{{currentStep === 3}}">
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="goBack">
+        <view class="back-icon">‹</view>
+        <view class="back-text">返回</view>
+      </view>
+      <view class="nav-title">学习内容</view>
+      <view class="nav-placeholder"></view>
+    </view>
+    
+    <!-- 显示模式切换 -->
+    <view class="mode-switch">
+      <view 
+        class="mode-tab {{displayMode === 'card' ? 'active' : ''}}"
+        bindtap="toggleDisplayMode"
+        data-mode="card">
+        卡片模式
+      </view>
+      <view 
+        class="mode-tab {{displayMode === 'list' ? 'active' : ''}}"
+        bindtap="toggleDisplayMode"
+        data-mode="list">
+        列表模式
+      </view>
+    </view>
+
+    <!-- 卡片模式 -->
+    <view class="card-mode" wx:if="{{displayMode === 'card'}}">
+      <view class="card-wrapper">
+        <view class="study-card">
+          <view class="card-header">
+            <view class="card-index">{{currentCardIndex + 1}} / {{studyItems.length}}</view>
+            <view class="card-status" wx:if="{{studyItems[currentCardIndex].mastered}}">已掌握</view>
+          </view>
+          
+          <view class="card-content">
+            <view class="card-word">{{studyItems[currentCardIndex].word}}</view>
+            <view class="card-pronunciation">{{studyItems[currentCardIndex].pronunciation}}</view>
+            
+            <view class="card-divider"></view>
+            
+            <view class="card-details" wx:if="{{showAnswer}}">
+              <view class="detail-section">
+                <view class="detail-label">释义</view>
+                <view class="detail-text">{{studyItems[currentCardIndex].definition}}</view>
+              </view>
+              
+              <view class="detail-section">
+                <view class="detail-label">例句</view>
+                <view class="detail-text example">{{studyItems[currentCardIndex].example}}</view>
+                <view class="detail-text translation">{{studyItems[currentCardIndex].exampleCn}}</view>
+              </view>
+            </view>
+            
+            <view class="card-hint" wx:else>
+              <view class="hint-text">轻触下方按钮查看详情</view>
+            </view>
+          </view>
+          
+          <view class="card-actions">
+            <button class="action-btn secondary" bindtap="toggleAnswer">
+              {{showAnswer ? '收起' : '查看详情'}}
+            </button>
+          </view>
+        </view>
+      </view>
+      
+      <view class="card-controls">
+        <button 
+          class="control-btn" 
+          bindtap="prevCard"
+          disabled="{{currentCardIndex === 0}}">
+          上一个
+        </button>
+        <button 
+          class="control-btn primary {{studyItems[currentCardIndex].mastered ? 'mastered' : ''}}"
+          bindtap="markAsMastered">
+          {{studyItems[currentCardIndex].mastered ? '✓ 已掌握' : '标记掌握'}}
+        </button>
+        <button 
+          class="control-btn" 
+          bindtap="nextCard"
+          disabled="{{currentCardIndex === studyItems.length - 1}}">
+          下一个
+        </button>
+      </view>
+    </view>
+
+    <!-- 列表模式 -->
+    <view class="list-mode" wx:if="{{displayMode === 'list'}}">
+      <view class="study-list">
+        <view 
+          class="list-item {{item.mastered ? 'mastered' : ''}}" 
+          wx:for="{{studyItems}}" 
+          wx:key="id">
+          <view class="list-item-header">
+            <view class="item-main">
+              <view class="item-word">{{item.word}}</view>
+              <view class="item-pronunciation">{{item.pronunciation}}</view>
+            </view>
+            <view class="item-badge" wx:if="{{item.mastered}}">已掌握</view>
+          </view>
+          
+          <view class="list-item-body">
+            <view class="item-section">
+              <view class="section-label">释义</view>
+              <view class="section-text">{{item.definition}}</view>
+            </view>
+            
+            <view class="item-section">
+              <view class="section-label">例句</view>
+              <view class="section-text example">{{item.example}}</view>
+              <view class="section-text translation">{{item.exampleCn}}</view>
+            </view>
+          </view>
+          
+          <view class="list-item-footer">
+            <button 
+              class="item-action-btn {{item.mastered ? 'active' : ''}}"
+              bindtap="markAsMastered"
+              data-index="{{index}}">
+              {{item.mastered ? '✓ 已掌握' : '标记掌握'}}
+            </button>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+</view>

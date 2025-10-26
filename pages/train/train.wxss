@@ -1,0 +1,94 @@
+/* pages/train/train.wxss */
+.container {
+  background: #f5f5f5;
+  min-height: 100vh;
+  padding-bottom: 100rpx;
+}
+
+/* 训练分类 */
+.categories-section {
+  padding: 0;
+}
+
+.section-header {
+  padding: 30rpx 20rpx 20rpx;
+  background: #fff;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: normal;
+  color: #333;
+  margin-bottom: 5rpx;
+}
+
+.section-subtitle {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.categories-grid {
+  background: #fff;
+}
+
+.category-card {
+  padding: 30rpx 20rpx;
+  display: flex;
+  align-items: center;
+  border-bottom: 1rpx solid #f0f0f0;
+  background: #fff;
+  transition: background 0.2s;
+}
+
+.category-card:active {
+  background: #f9f9f9;
+}
+
+.category-badge {
+  width: 80rpx;
+  height: 80rpx;
+  background: #1E90FF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+  border-radius: 8rpx;
+}
+
+.badge-number {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+.category-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.category-name {
+  font-size: 30rpx;
+  color: #333;
+  font-weight: normal;
+  margin-bottom: 8rpx;
+}
+
+.category-name-en {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.category-arrow {
+  width: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 15rpx;
+  flex-shrink: 0;
+}
+
+.arrow-icon {
+  font-size: 40rpx;
+  color: #ccc;
+}

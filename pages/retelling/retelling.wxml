@@ -1,0 +1,211 @@
+<!--pages/retelling/retelling.wxml-->
+<wxs src="../listening/utils.wxs" module="utils" />
+
+<view class="container">
+  
+  <!-- 状态1：选择训练模式 -->
+  <view class="mode-selection" wx:if="{{currentState === 'mode'}}">
+    <view class="page-header">
+      <view class="header-title">故事复述训练</view>
+      <view class="header-subtitle">请选择训练模式</view>
+    </view>
+    
+    <view class="mode-info">
+      <view class="info-item">
+        <view class="info-label">播放次数</view>
+        <view class="info-value">2 遍</view>
+      </view>
+      <view class="info-item">
+        <view class="info-label">播放间隔</view>
+        <view class="info-value">5 秒</view>
+      </view>
+      <view class="info-item">
+        <view class="info-label">复述时间</view>
+        <view class="info-value">5 分钟</view>
+      </view>
+    </view>
+    
+    <view class="mode-list">
+      <view class="mode-item" bindtap="selectMode" data-mode="sequential">
+        <view class="mode-icon-wrapper">
+          <view class="mode-icon">1→2→3</view>
+        </view>
+        <view class="mode-content">
+          <view class="mode-name">顺序训练</view>
+          <view class="mode-desc">按题目顺序依次练习</view>
+        </view>
+        <view class="mode-arrow">›</view>
+      </view>
+      
+      <view class="mode-item" bindtap="selectMode" data-mode="random">
+        <view class="mode-icon-wrapper">
+          <view class="mode-icon">⇄</view>
+        </view>
+        <view class="mode-content">
+          <view class="mode-name">随机训练</view>
+          <view class="mode-desc">随机打乱题目顺序</view>
+        </view>
+        <view class="mode-arrow">›</view>
+      </view>
+    </view>
+    
+    <view class="mode-tips">
+      <view class="tips-title">训练说明</view>
+      <view class="tips-item">• 每段录音播放两遍，两遍之间间隔5秒</view>
+      <view class="tips-item">• 播放完成后有5分钟时间准备和复述</view>
+      <view class="tips-item">• 可以录制自己的复述内容</view>
+      <view class="tips-item">• 时间到后自动进入下一题</view>
+    </view>
+  </view>
+
+  <!-- 状态2：练习界面 -->
+  <view class="practicing" wx:if="{{currentState === 'practicing'}}">
+    <!-- 进度信息 -->
+    <view class="practice-info-bar">
+      <view class="info-item">
+        <view class="info-label">进度</view>
+        <view class="info-value">{{currentQuestionIndex + 1}}/{{questions.length}}</view>
+      </view>
+      <view class="info-divider"></view>
+      <view class="info-item" wx:if="{{audioStatus === 'finished'}}">
+        <view class="info-label">剩余时间</view>
+        <view class="info-value {{remainingTime < 60 ? 'warning' : ''}}">
+          {{utils.formatTime(remainingTime)}}
+        </view>
+      </view>
+      <view class="info-item" wx:else>
+        <view class="info-label">播放状态</view>
+        <view class="info-value">
+          {{audioStatus === 'waiting' ? '准备中' : audioStatus === 'playing' ? '第' + playCount + '遍' : '间隔中'}}
+        </view>
+      </view>
+    </view>
+    
+    <!-- 题目内容 -->
+    <view class="question-container" wx:if="{{questions.length > 0}}">
+      <!-- 音频播放状态 -->
+      <view class="audio-section">
+        <view class="audio-status waiting" wx:if="{{audioStatus === 'waiting'}}">
+          <view class="status-indicator"></view>
+          <view class="status-text">准备播放录音...</view>
+        </view>
+        
+        <view class="audio-status playing" wx:elif="{{audioStatus === 'playing'}}">
+          <view class="status-indicator active"></view>
+          <view class="status-text">正在播放第 {{playCount}} 遍</view>
+          <view class="status-hint">请仔细聆听</view>
+        </view>
+        
+        <view class="audio-status interval" wx:elif="{{audioStatus === 'interval'}}">
+          <view class="status-indicator"></view>
+          <view class="status-text">间隔中，即将播放第二遍</view>
+          <view class="status-hint">5秒后继续</view>
+        </view>
+        
+        <view class="audio-status finished" wx:else>
+          <view class="status-indicator success"></view>
+          <view class="status-text">录音播放完成</view>
+          <view class="status-hint">请准备复述</view>
+        </view>
+      </view>
+      
+      <!-- 题目信息 -->
+      <view class="question-info">
+        <view class="question-header">
+          <view class="question-topic">{{questions[currentQuestionIndex].topic}}</view>
+          <view class="question-number">第 {{currentQuestionIndex + 1}} 题</view>
+        </view>
+        <view class="question-title">{{questions[currentQuestionIndex].title}}</view>
+        <view class="question-title-cn">{{questions[currentQuestionIndex].titleCn}}</view>
+      </view>
+      
+      <!-- 复述要点 -->
+      <view class="key-points" wx:if="{{audioStatus === 'finished'}}">
+        <view class="points-title">复述要点</view>
+        <view class="points-list">
+          <view class="point-item" wx:for="{{questions[currentQuestionIndex].keyPointsCn}}" wx:key="index">
+            <view class="point-number">{{index + 1}}</view>
+            <view class="point-text">{{item}}</view>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 录音控制 -->
+      <view class="recording-section" wx:if="{{audioStatus === 'finished'}}">
+        <view class="recording-status" wx:if="{{isRecording}}">
+          <view class="recording-indicator"></view>
+          <view class="recording-text">正在录音中...</view>
+        </view>
+        
+        <view class="recording-controls">
+          <button 
+            class="control-btn {{isRecording ? 'recording' : 'primary'}}" 
+            bindtap="startRecording">
+            {{isRecording ? '停止录音' : (userRecordings[questions[currentQuestionIndex].id] ? '重新录音' : '开始录音')}}
+          </button>
+          
+          <button 
+            class="control-btn secondary" 
+            bindtap="playRecording"
+            disabled="{{!userRecordings[questions[currentQuestionIndex].id]}}">
+            播放录音
+          </button>
+        </view>
+      </view>
+      
+      <!-- 等待提示 -->
+      <view class="waiting-hint" wx:else>
+        <view class="hint-text">请认真聆听录音内容</view>
+        <view class="hint-subtext">录音将播放两遍</view>
+      </view>
+    </view>
+    
+    <!-- 底部操作 -->
+    <view class="practice-actions">
+      <button 
+        class="action-btn secondary" 
+        bindtap="prevQuestion"
+        disabled="{{currentQuestionIndex === 0}}">
+        上一题
+      </button>
+      <button 
+        class="action-btn primary" 
+        bindtap="nextQuestion"
+        disabled="{{audioStatus !== 'finished'}}">
+        {{currentQuestionIndex === questions.length - 1 ? '完成训练' : '下一题'}}
+      </button>
+    </view>
+  </view>
+
+  <!-- 状态3：结果展示 -->
+  <view class="result" wx:if="{{currentState === 'result'}}">
+    <view class="result-header">
+      <view class="result-title">训练完成</view>
+      <view class="result-subtitle">故事复述训练</view>
+    </view>
+    
+    <view class="result-stats">
+      <view class="stat-item">
+        <view class="stat-value">{{questions.length}}</view>
+        <view class="stat-label">总题数</view>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <view class="stat-value">{{completedCount}}</view>
+        <view class="stat-label">已录音</view>
+      </view>
+    </view>
+    
+    <view class="result-message">
+      <view class="message-text">您已完成所有故事复述练习</view>
+      <view class="message-subtext">建议回听录音，检查复述质量</view>
+    </view>
+    
+    <view class="result-actions">
+      <button class="result-btn secondary" bindtap="goBackToTrain">返回训练中心</button>
+      <button class="result-btn primary" bindtap="restartTraining">再练一次</button>
+    </view>
+  </view>
+
+</view>
+

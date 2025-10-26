@@ -1,0 +1,14 @@
+// pages/listening/utils.wxs
+// 格式化时间（秒 -> MM:SS）
+function formatTime(seconds) {
+  var minutes = Math.floor(seconds / 60);
+  var secs = seconds % 60;
+  var minutesStr = minutes < 10 ? '0' + minutes : '' + minutes;
+  var secsStr = secs < 10 ? '0' + secs : '' + secs;
+  return minutesStr + ':' + secsStr;
+}
+
+module.exports = {
+  formatTime: formatTime
+}
+

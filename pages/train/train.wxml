@@ -1,0 +1,24 @@
+<!--pages/train/train.wxml-->
+<view class="container">
+  <!-- 训练分类 -->
+  <view class="categories-section">
+    <view class="section-header">
+      <view class="section-title">训练模块</view>
+      <view class="section-subtitle">Training Modules</view>
+    </view>
+    <view class="categories-grid">
+      <view class="category-card" wx:for="{{categories}}" wx:key="id" bindtap="onStartTraining" data-id="{{item.id}}" data-name="{{item.name}}">
+        <view class="category-badge" style="background: {{item.gradient}}">
+          <view class="badge-number">{{index + 1}}</view>
+        </view>
+        <view class="category-content">
+          <view class="category-name">{{item.name}}</view>
+          <view class="category-name-en">{{item.nameEn}}</view>
+        </view>
+        <view class="category-arrow">
+          <view class="arrow-icon">›</view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

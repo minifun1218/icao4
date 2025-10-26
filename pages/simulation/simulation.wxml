@@ -1,0 +1,168 @@
+<!--pages/simulation/simulation.wxml-->
+<wxs src="../listening/utils.wxs" module="utils" />
+
+<view class="container">
+  
+  <!-- 练习界面 -->
+  <view class="practicing" wx:if="{{currentState === 'practicing'}}">
+    <!-- 顶部信息栏 -->
+    <view class="info-bar">
+      <view class="info-left">
+        <view class="info-label">回合进度</view>
+        <view class="info-value">{{currentRoundIndex + 1}}/{{totalRounds}}</view>
+      </view>
+      <view class="info-center">
+        <view class="info-label">总用时</view>
+        <view class="info-value">{{utils.formatTime(elapsedTime)}}</view>
+      </view>
+      <view class="info-right" wx:if="{{roundState === 'answering'}}">
+        <view class="info-label">作答时间</view>
+        <view class="info-value {{remainingTime <= 5 ? 'warning' : ''}}">{{remainingTime}}s</view>
+      </view>
+    </view>
+    
+    <view class="content-wrapper" wx:if="{{rounds.length > 0}}">
+      <!-- 场景信息 -->
+      <view class="scenario-section">
+        <view class="section-title">场景信息</view>
+        <view class="scenario-info">
+          <view class="scenario-item">
+            <view class="item-label">机场</view>
+            <view class="item-value">{{scenario.airport}} ({{scenario.airportCode}})</view>
+          </view>
+          <view class="scenario-item">
+            <view class="item-label">跑道</view>
+            <view class="item-value">{{scenario.runway}}</view>
+          </view>
+          <view class="scenario-item">
+            <view class="item-label">天气</view>
+            <view class="item-value">{{scenario.weather}}</view>
+          </view>
+          <view class="scenario-item">
+            <view class="item-label">风向风速</view>
+            <view class="item-value">{{scenario.wind}}</view>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 雷达屏幕 -->
+      <view class="radar-section">
+        <view class="section-title">雷达屏幕</view>
+        <view class="radar-screen">
+          <view class="radar-center"></view>
+          <view class="radar-rings">
+            <view class="radar-ring ring-1"></view>
+            <view class="radar-ring ring-2"></view>
+            <view class="radar-ring ring-3"></view>
+          </view>
+          <view class="radar-cross"></view>
+          <view class="aircraft-info" wx:if="{{radarData.aircrafts.length > 0}}">
+            <view class="aircraft-item" wx:for="{{radarData.aircrafts}}" wx:key="callSign">
+              <view class="aircraft-icon {{item.isActive ? 'active' : ''}}"></view>
+              <view class="aircraft-details">
+                <view class="aircraft-callsign">{{item.callSign}}</view>
+                <view class="aircraft-data">
+                  <text>高度: {{item.altitude}}米</text>
+                  <text>速度: {{item.speed}}km/h</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 通信内容 -->
+      <view class="communication-section">
+        <view class="section-title">通信内容</view>
+        
+        <!-- 飞行员发言阶段 -->
+        <view class="comm-stage" wx:if="{{roundState === 'listening'}}">
+          <view class="stage-indicator pilot">
+            <view class="indicator-icon"></view>
+            <view class="indicator-text">飞行员发言中...</view>
+          </view>
+          <view class="comm-message pilot-message">
+            <view class="message-label">飞行员</view>
+            <view class="message-content">{{rounds[currentRoundIndex].pilotMessage}}</view>
+            <view class="message-callsign">{{rounds[currentRoundIndex].callSign}}</view>
+          </view>
+        </view>
+        
+        <!-- 提示语阶段 -->
+        <view class="comm-stage" wx:elif="{{roundState === 'prompting'}}">
+          <view class="stage-indicator prompt">
+            <view class="indicator-icon"></view>
+            <view class="indicator-text">系统提示中...</view>
+          </view>
+          <view class="comm-message prompt-message">
+            <view class="message-label">提示</view>
+            <view class="message-content">{{rounds[currentRoundIndex].promptMessage}}</view>
+          </view>
+        </view>
+        
+        <!-- 作答阶段 -->
+        <view class="comm-stage" wx:else>
+          <view class="stage-indicator atc">
+            <view class="indicator-icon recording"></view>
+            <view class="indicator-text">请作为管制员回应</view>
+          </view>
+          <view class="comm-instruction">
+            <view class="instruction-title">情况说明</view>
+            <view class="instruction-content">
+              <view class="instruction-item">航班: {{rounds[currentRoundIndex].callSign}}</view>
+              <view class="instruction-item">情况: {{rounds[currentRoundIndex].situation}}</view>
+              <view class="instruction-item">位置: {{rounds[currentRoundIndex].radarInfo.position}}</view>
+            </view>
+          </view>
+          <view class="recording-status">
+            <view class="recording-indicator"></view>
+            <view class="recording-text">正在录音...</view>
+            <view class="recording-time">{{remainingTime}}秒</view>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 操作按钮 -->
+      <view class="actions" wx:if="{{roundState === 'answering'}}">
+        <button class="action-btn primary" bindtap="nextRound">
+          {{currentRoundIndex === rounds.length - 1 ? '完成训练' : '下一回合'}}
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 结果展示 -->
+  <view class="result" wx:if="{{currentState === 'result'}}">
+    <view class="result-header">
+      <view class="result-title">训练完成</view>
+      <view class="result-subtitle">模拟通话训练</view>
+    </view>
+    
+    <view class="result-summary">
+      <view class="summary-card">
+        <view class="summary-label">总回合数</view>
+        <view class="summary-value">{{totalRounds}}</view>
+      </view>
+      <view class="summary-card">
+        <view class="summary-label">已完成</view>
+        <view class="summary-value completed">{{completedRounds}}</view>
+      </view>
+      <view class="summary-card">
+        <view class="summary-label">总用时</view>
+        <view class="summary-value">{{utils.formatTime(elapsedTime)}}</view>
+      </view>
+    </view>
+    
+    <view class="result-message">
+      <view class="message-icon">✓</view>
+      <view class="message-text">您已完成武汉天河机场模拟通话训练</view>
+      <view class="message-subtext">共完成 {{completedRounds}} 个对话回合</view>
+    </view>
+    
+    <view class="result-actions">
+      <button class="result-btn primary" bindtap="goBackToTrain">返回训练中心</button>
+    </view>
+  </view>
+
+</view>
+

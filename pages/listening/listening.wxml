@@ -1,0 +1,227 @@
+<!--pages/listening/listening.wxml-->
+<wxs src="./utils.wxs" module="utils" />
+
+<view class="container">
+  
+  <!-- 状态1：材料列表页面 -->
+  <view class="materials-list-page" wx:if="{{currentState === 'list'}}">
+    <view class="page-header">
+      <view class="header-title">听力理解训练</view>
+      <view class="header-subtitle">Listening Comprehension</view>
+    </view>
+    
+    <!-- 统计概览 -->
+    <view class="overview-stats">
+      <view class="stat-item">
+        <view class="stat-num">{{completedMaterials}}/{{totalMaterials}}</view>
+        <view class="stat-text">已完成材料</view>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <view class="stat-num">{{totalQuestions}}</view>
+        <view class="stat-text">题目总数</view>
+      </view>
+    </view>
+    
+    <!-- 题目列表 -->
+    <view class="materials-list">
+      <view 
+        class="material-card"
+        wx:for="{{materialsList}}"
+        wx:key="id"
+        bindtap="getQuestionsById"
+        data-material-id="{{item.id}}">
+        
+        <!-- 卡片头部 -->
+        <view class="card-header">
+          <view class="header-left">
+            <view class="material-title">{{item.title}}</view>
+            <view class="material-subtitle">共{{item.question_count}}道题</view>
+          </view>
+          <view class="header-right">
+            <view class="status-badge {{item.is_completed ? 'completed' : 'incomplete'}}">
+              {{item.is_completed ? '已完成' : '未完成'}}
+            </view>
+          </view>
+        </view>
+        
+        <!-- 进度条 -->
+        <view class="progress-section">
+          <view class="progress-info">
+            <text class="progress-text">答题进度</text>
+            <text class="progress-num">{{item.answered_count}}/{{item.question_count}}</text>
+          </view>
+          <view class="progress-bar">
+            <view class="progress-fill" style="width: {{item.completion_rate}}%"></view>
+          </view>
+        </view>
+        
+        <!-- 统计数据 -->
+        <view class="stats-grid">
+          <view class="stat-item">
+            <view class="stat-value-large">{{item.correct_count}}</view>
+            <view class="stat-label-small">正确数</view>
+          </view>
+          <view class="stat-divider"></view>
+          <view class="stat-item">
+            <view class="stat-value-large {{item.accuracy >= 60 ? 'success' : (item.accuracy > 0 ? 'warning' : '')}}">
+              {{item.accuracy > 0 ? item.accuracy + '%' : '-'}}
+            </view>
+            <view class="stat-label-small">准确率</view>
+          </view>
+          <view class="stat-divider"></view>
+          <view class="stat-item">
+            <view class="stat-value-large {{item.score >= 60 ? 'success' : (item.score > 0 ? 'warning' : '')}}">
+              {{item.score > 0 ? item.score : '-'}}
+            </view>
+            <view class="stat-label-small">得分</view>
+          </view>
+        </view>
+        
+        <!-- 点击提示 -->
+        <view class="card-footer">
+          <text class="tap-hint">点击开始训练</text>
+          <text class="arrow-icon">→</text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 随机训练按钮 -->
+    <view class="random-training">
+      <button class="random-btn" bindtap="getQuestionsByRandom">随机训练</button>
+    </view>
+  </view>
+
+  <!-- 状态2：答题界面 -->
+  <view class="practicing" wx:if="{{currentState === 'practicing'}}">
+    <!-- 信息栏 -->
+    <view class="practice-info-bar">
+      <view class="info-item">
+        <view class="info-label">当前材料</view>
+        <view class="info-value">{{currentMaterial.title}}</view>
+      </view>
+      <view class="info-divider"></view>
+      <view class="info-item">
+        <view class="info-label">当前进度</view>
+        <view class="info-value">第 {{globalQuestionIndex + 1}} / {{totalQuestionsCount}} 题</view>
+      </view>
+    </view>
+    
+    <!-- 材料和题目内容 -->
+    <view class="question-container" wx:if="{{currentQuestions.length > 0}}">
+      <!-- 材料标题区域（包含材料标题和材料音频状态） -->
+      <view class="material-header-section">
+        <view class="material-title-row">
+          <view class="material-title-text">{{currentMaterial.title}}</view>
+        </view>
+        <view class="material-audio-status">
+          <view class="status-icon {{!materialAudioPlayed && audioPlaying ? 'playing' : (materialAudioPlayed ? 'finished' : '')}}"></view>
+          <view class="status-text-inline">材料音频</view>
+        </view>
+      </view>
+      
+      <!-- 显示所有题目 -->
+      <view class="all-questions-list">
+        <view 
+          class="question-item {{currentQuestionIndex === qIndex ? 'current-question' : ''}}"
+          wx:for="{{currentQuestions}}" 
+          wx:key="id"
+          wx:for-item="question"
+          wx:for-index="qIndex">
+          
+          <!-- 题目头部（包含题目编号、题目音频状态和倒计时） -->
+          <view class="question-header">
+            <view class="question-left">
+              <view class="question-number">第 {{qIndex + 1}} 题</view>
+              <view class="question-audio-status-inline">
+                <view class="status-icon {{questionAudioStatus[question.id] && questionAudioStatus[question.id].playing ? 'playing' : (questionAudioStatus[question.id] && questionAudioStatus[question.id].played ? 'finished' : '')}}"></view>
+                <view class="status-text-inline">题目音频</view>
+              </view>
+            </view>
+            <!-- 倒计时（仅当前题目显示） -->
+            <view class="timer-container {{currentAnswerTime <= 5 ? 'warning' : ''}}" wx:if="{{showTimer && currentQuestionIndex === qIndex}}">
+              <view class="timer-icon"></view>
+              <view class="timer-text {{currentAnswerTime <= 5 ? 'warning' : ''}}">{{currentAnswerTime}}s</view>
+            </view>
+          </view>
+          
+          <!-- 选项列表 -->
+          <view class="options-container">
+            <view class="options-list">
+              <view 
+                class="option-item {{userAnswers[question.id] === choice.id ? 'selected' : ''}} {{currentQuestionIndex !== qIndex ? 'disabled' : ''}}"
+                wx:for="{{question.choices}}"
+                wx:key="id"
+                wx:for-item="choice"
+                bindtap="{{currentQuestionIndex === qIndex ? 'selectAnswer' : ''}}"
+                data-question-id="{{question.id}}"
+                data-choice-id="{{choice.id}}">
+                <view class="option-header">
+                  <view class="option-label-circle">{{choice.label}}</view>
+                  <view class="option-check-icon" wx:if="{{userAnswers[question.id] === choice.id}}">
+                    <view class="check-mark"></view>
+                  </view>
+                </view>
+                <view class="option-content">
+                  <view class="option-text">{{choice.content}}</view>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 右下角下一题按钮 -->
+    <view class="next-question-float" wx:if="{{currentQuestions[currentQuestionIndex] && questionAudioStatus[currentQuestions[currentQuestionIndex].id] && questionAudioStatus[currentQuestions[currentQuestionIndex].id].played}}">
+      <button 
+        class="next-btn {{userAnswers[currentQuestions[currentQuestionIndex].id] ? '' : 'disabled'}}" 
+        bindtap="goToNextQuestion">
+        {{userAnswers[currentQuestions[currentQuestionIndex].id] ? '下一题' : '跳过'}}
+      </button>
+    </view>
+  </view>
+
+  <!-- 状态3：结果展示 -->
+  <view class="result" wx:if="{{currentState === 'result'}}">
+    <view class="result-header">
+      <view class="result-title">训练完成</view>
+      <view class="result-subtitle">听力理解训练</view>
+    </view>
+    
+    <view class="result-score">
+      <view class="score-circle">
+        <view class="score-value">{{score}}</view>
+        <view class="score-unit">分</view>
+      </view>
+    </view>
+    
+    <view class="result-stats">
+      <view class="stat-item">
+        <view class="stat-value">{{totalQuestions}}</view>
+        <view class="stat-label">题目数</view>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <view class="stat-value">{{completedCount}}</view>
+        <view class="stat-label">已答题</view>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <view class="stat-value">{{correctCount}}</view>
+        <view class="stat-label">正确数</view>
+      </view>
+    </view>
+    
+    <view class="result-actions">
+      <button class="result-btn secondary" bindtap="viewAnalysis">查看解析</button>
+      <button class="result-btn primary" bindtap="restartTraining">再练一次</button>
+    </view>
+    
+    <view class="result-back" bindtap="goBackToTrain">
+      <view class="back-link">返回训练中心</view>
+    </view>
+  </view>
+
+</view>
+

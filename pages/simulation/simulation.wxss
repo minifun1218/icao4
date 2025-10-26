@@ -1,0 +1,541 @@
+/* pages/simulation/simulation.wxss */
+page {
+  background-color: #f5f5f5;
+}
+
+.container {
+  min-height: 100vh;
+}
+
+/* ==================== 练习界面 ==================== */
+.practicing {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.info-bar {
+  display: flex;
+  background: #fff;
+  padding: 20rpx 30rpx;
+  border-bottom: 1rpx solid #e5e5e5;
+}
+
+.info-left,
+.info-center,
+.info-right {
+  flex: 1;
+  text-align: center;
+}
+
+.info-label {
+  font-size: 24rpx;
+  color: #999;
+  margin-bottom: 8rpx;
+}
+
+.info-value {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.info-value.warning {
+  color: #ff4d4f;
+}
+
+.content-wrapper {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20rpx 30rpx;
+}
+
+/* 场景信息 */
+.scenario-section {
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 16rpx;
+  padding-left: 16rpx;
+  border-left: 4rpx solid #5F9EA0;
+}
+
+.scenario-info {
+  background: #fff;
+  border-radius: 12rpx;
+  padding: 24rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.scenario-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.scenario-item:last-child {
+  border-bottom: none;
+}
+
+.item-label {
+  font-size: 26rpx;
+  color: #666;
+}
+
+.item-value {
+  font-size: 26rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+/* 雷达屏幕 */
+.radar-section {
+  margin-bottom: 20rpx;
+}
+
+.radar-screen {
+  position: relative;
+  height: 400rpx;
+  background: #1a1a2e;
+  border-radius: 12rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.radar-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16rpx;
+  height: 16rpx;
+  background: #00ff00;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 20rpx #00ff00;
+}
+
+.radar-rings {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.radar-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border: 1rpx solid rgba(0, 255, 0, 0.3);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.ring-1 {
+  width: 200rpx;
+  height: 200rpx;
+}
+
+.ring-2 {
+  width: 300rpx;
+  height: 300rpx;
+}
+
+.ring-3 {
+  width: 360rpx;
+  height: 360rpx;
+}
+
+.radar-cross {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.radar-cross::before,
+.radar-cross::after {
+  content: '';
+  position: absolute;
+  background: rgba(0, 255, 0, 0.2);
+}
+
+.radar-cross::before {
+  top: 0;
+  left: 50%;
+  width: 1rpx;
+  height: 100%;
+  transform: translateX(-50%);
+}
+
+.radar-cross::after {
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1rpx;
+  transform: translateY(-50%);
+}
+
+.aircraft-info {
+  position: absolute;
+  top: 20rpx;
+  right: 20rpx;
+  background: rgba(0, 0, 0, 0.7);
+  padding: 16rpx 20rpx;
+  border-radius: 8rpx;
+  backdrop-filter: blur(10rpx);
+}
+
+.aircraft-item {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.aircraft-icon {
+  width: 12rpx;
+  height: 12rpx;
+  background: #00ff00;
+  border-radius: 50%;
+}
+
+.aircraft-icon.active {
+  animation: radar-blink 1s infinite;
+}
+
+@keyframes radar-blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.aircraft-details {
+  flex: 1;
+}
+
+.aircraft-callsign {
+  font-size: 24rpx;
+  color: #00ff00;
+  font-weight: 600;
+  margin-bottom: 6rpx;
+}
+
+.aircraft-data {
+  font-size: 20rpx;
+  color: #80ff80;
+  line-height: 1.5;
+}
+
+.aircraft-data text {
+  display: block;
+}
+
+/* 通信内容 */
+.communication-section {
+  margin-bottom: 20rpx;
+}
+
+.comm-stage {
+  background: #fff;
+  border-radius: 12rpx;
+  padding: 24rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.stage-indicator {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 20rpx;
+  padding: 16rpx 20rpx;
+  border-radius: 8rpx;
+}
+
+.stage-indicator.pilot {
+  background: #e6f7ff;
+}
+
+.stage-indicator.prompt {
+  background: #fff9e6;
+}
+
+.stage-indicator.atc {
+  background: #f6ffed;
+}
+
+.indicator-icon {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: #1E90FF;
+}
+
+.stage-indicator.pilot .indicator-icon {
+  background: #1E90FF;
+  animation: pulse 1.5s infinite;
+}
+
+.stage-indicator.prompt .indicator-icon {
+  background: #ffc107;
+  animation: pulse 1.5s infinite;
+}
+
+.stage-indicator.atc .indicator-icon.recording {
+  background: #ff4d4f;
+  animation: blink 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes blink {
+  0%, 50% {
+    opacity: 1;
+  }
+  51%, 100% {
+    opacity: 0.3;
+  }
+}
+
+.indicator-text {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+.comm-message {
+  padding: 20rpx;
+  border-radius: 8rpx;
+  border-left: 4rpx solid #1E90FF;
+}
+
+.comm-message.pilot-message {
+  background: #f0f8ff;
+  border-color: #1E90FF;
+}
+
+.comm-message.prompt-message {
+  background: #fffbf0;
+  border-color: #ffc107;
+}
+
+.message-label {
+  font-size: 24rpx;
+  color: #999;
+  margin-bottom: 12rpx;
+}
+
+.message-content {
+  font-size: 28rpx;
+  color: #333;
+  line-height: 1.8;
+  margin-bottom: 12rpx;
+}
+
+.message-callsign {
+  font-size: 26rpx;
+  color: #1E90FF;
+  font-weight: 600;
+}
+
+.comm-instruction {
+  background: #f8f9fa;
+  border-radius: 8rpx;
+  padding: 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.instruction-title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 12rpx;
+}
+
+.instruction-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.instruction-item {
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.6;
+}
+
+.recording-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  padding: 32rpx;
+  background: #fff1f0;
+  border-radius: 8rpx;
+}
+
+.recording-indicator {
+  width: 16rpx;
+  height: 16rpx;
+  background: #ff4d4f;
+  border-radius: 50%;
+  animation: blink 1s infinite;
+}
+
+.recording-text {
+  font-size: 28rpx;
+  color: #ff4d4f;
+  font-weight: 500;
+}
+
+.recording-time {
+  font-size: 32rpx;
+  color: #ff4d4f;
+  font-weight: 600;
+}
+
+/* 操作按钮 */
+.actions {
+  padding: 20rpx 0;
+}
+
+.action-btn {
+  width: 100%;
+  height: 88rpx;
+  line-height: 88rpx;
+  border: none;
+  border-radius: 12rpx;
+  font-size: 32rpx;
+}
+
+.action-btn.primary {
+  background: #5F9EA0;
+  color: #fff;
+  font-weight: 500;
+}
+
+.action-btn:active {
+  opacity: 0.8;
+}
+
+/* ==================== 结果展示 ==================== */
+.result {
+  padding: 60rpx 30rpx 40rpx;
+}
+
+.result-header {
+  text-align: center;
+  margin-bottom: 48rpx;
+}
+
+.result-title {
+  font-size: 48rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 16rpx;
+}
+
+.result-subtitle {
+  font-size: 28rpx;
+  color: #999;
+}
+
+.result-summary {
+  display: flex;
+  gap: 16rpx;
+  margin-bottom: 40rpx;
+}
+
+.summary-card {
+  flex: 1;
+  background: #fff;
+  border-radius: 12rpx;
+  padding: 28rpx 20rpx;
+  text-align: center;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.summary-label {
+  font-size: 24rpx;
+  color: #999;
+  margin-bottom: 12rpx;
+}
+
+.summary-value {
+  font-size: 48rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.summary-value.completed {
+  color: #5F9EA0;
+}
+
+.result-message {
+  background: #fff;
+  border-radius: 12rpx;
+  padding: 40rpx 32rpx;
+  text-align: center;
+  margin-bottom: 32rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.message-icon {
+  font-size: 80rpx;
+  color: #5F9EA0;
+  margin-bottom: 20rpx;
+}
+
+.message-text {
+  font-size: 30rpx;
+  color: #333;
+  font-weight: 500;
+  margin-bottom: 12rpx;
+  line-height: 1.6;
+}
+
+.message-subtext {
+  font-size: 26rpx;
+  color: #999;
+}
+
+.result-actions {
+  padding: 20rpx 0;
+}
+
+.result-btn {
+  width: 100%;
+  height: 88rpx;
+  line-height: 88rpx;
+  border: none;
+  border-radius: 12rpx;
+  font-size: 32rpx;
+}
+
+.result-btn.primary {
+  background: #5F9EA0;
+  color: #fff;
+  font-weight: 500;
+}
+
+.result-btn:active {
+  opacity: 0.8;
+}
+

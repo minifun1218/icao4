@@ -1,0 +1,82 @@
+<!--pages/exam/exam.wxml-->
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <view class="header-title">在线考试</view>
+    <view class="header-subtitle">Online Examination</view>
+  </view>
+
+  <!-- 考试列表 -->
+  <view class="exam-list">
+    <view 
+      class="exam-card" 
+      wx:for="{{examTypes}}" 
+      wx:key="id" 
+      bindtap="onStartExam" 
+      data-id="{{item.id}}" 
+      data-name="{{item.name}}"
+      data-name-en="{{item.nameEn}}"
+      data-duration="{{item.duration}}">
+      
+      <!-- 卡片头部 -->
+      <view class="exam-header" style="background: {{item.gradient}};">
+        <view class="exam-number">{{index + 1}}</view>
+        <view class="exam-title-wrapper">
+          <view class="exam-title">{{item.name}}</view>
+          <view class="exam-title-en">{{item.nameEn}}</view>
+        </view>
+        <view class="exam-duration">
+          <view class="duration-value">{{item.duration}}</view>
+          <view class="duration-unit">分钟</view>
+        </view>
+      </view>
+
+      <!-- 卡片内容 -->
+      <view class="exam-body">
+        <view class="exam-description">{{item.desc}}</view>
+        
+        <!-- 考试科目 -->
+        <view class="exam-sections">
+          <view class="section-label">考试内容</view>
+          <view class="sections-list">
+            <view class="section-item" wx:for="{{item.sections}}" wx:key="name" wx:for-item="section">
+              <view class="section-dot"></view>
+              <view class="section-name">{{section.name}}</view>
+              <view class="section-count">{{section.count}}题</view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 开始按钮 -->
+        <view class="exam-action">
+          <view class="start-button" style="background: {{item.color}};">
+            <view class="button-text">开始{{item.name}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 温馨提示 -->
+  <view class="tips-section">
+    <view class="tips-title">温馨提示</view>
+    <view class="tips-list">
+      <view class="tip-item">
+        <view class="tip-dot"></view>
+        <view class="tip-text">考试开始后不可暂停，请确保网络稳定</view>
+      </view>
+      <view class="tip-item">
+        <view class="tip-dot"></view>
+        <view class="tip-text">建议在安静环境下完成考试</view>
+      </view>
+      <view class="tip-item">
+        <view class="tip-dot"></view>
+        <view class="tip-text">请提前准备好耳机和麦克风</view>
+      </view>
+      <view class="tip-item">
+        <view class="tip-dot"></view>
+        <view class="tip-text">考试结束后可查看详细成绩报告</view>
+      </view>
+    </view>
+  </view>
+</view>

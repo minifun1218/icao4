@@ -1,0 +1,167 @@
+<!--pages/interview/interview.wxml-->
+<wxs src="../listening/utils.wxs" module="utils" />
+
+<view class="container">
+  
+  <!-- 练习界面 -->
+  <view class="practicing" wx:if="{{currentState === 'practicing'}}">
+    <!-- 顶部信息栏 -->
+    <view class="info-bar">
+      <view class="info-item">
+        <view class="info-label">话题进度</view>
+        <view class="info-value">{{currentTopicIndex + 1}}/{{topics.length}}</view>
+      </view>
+      <view class="info-divider"></view>
+      <view class="info-item">
+        <view class="info-label">问题进度</view>
+        <view class="info-value">{{completedQuestions + 1}}/{{totalQuestions}}</view>
+      </view>
+      <view class="info-divider"></view>
+      <view class="info-item">
+        <view class="info-label">总用时</view>
+        <view class="info-value">{{utils.formatTime(elapsedTime)}}</view>
+      </view>
+    </view>
+    
+    <view class="content-wrapper" wx:if="{{topics.length > 0}}">
+      <!-- 当前话题信息 -->
+      <view class="topic-section">
+        <view class="topic-header">
+          <view class="topic-number">话题 {{currentTopicIndex + 1}}</view>
+          <view class="topic-progress">
+            {{currentQuestionIndex + 1}}/{{topics[currentTopicIndex].questions.length}}
+          </view>
+        </view>
+        <view class="topic-title">{{topics[currentTopicIndex].title}}</view>
+        <view class="topic-title-cn">{{topics[currentTopicIndex].titleCn}}</view>
+        <view class="topic-description">{{topics[currentTopicIndex].description}}</view>
+      </view>
+      
+      <!-- 问题内容 -->
+      <view class="question-section">
+        <!-- 听问题阶段 -->
+        <view class="question-stage listening" wx:if="{{questionState === 'listening'}}">
+          <view class="stage-indicator">
+            <view class="indicator-icon"></view>
+            <view class="indicator-text">考官提问中...</view>
+          </view>
+          <view class="question-card">
+            <view class="question-label">问题 {{currentQuestionIndex + 1}}</view>
+            <view class="question-text">
+              {{topics[currentTopicIndex].questions[currentQuestionIndex].question}}
+            </view>
+            <view class="question-text-cn">
+              {{topics[currentTopicIndex].questions[currentQuestionIndex].questionCn}}
+            </view>
+          </view>
+          <view class="listen-hint">
+            <view class="hint-text">请仔细聆听问题</view>
+          </view>
+        </view>
+        
+        <!-- 作答阶段 -->
+        <view class="question-stage answering" wx:else>
+          <view class="stage-indicator recording">
+            <view class="indicator-icon"></view>
+            <view class="indicator-text">请作答</view>
+          </view>
+          <view class="question-card">
+            <view class="question-label">问题 {{currentQuestionIndex + 1}}</view>
+            <view class="question-text">
+              {{topics[currentTopicIndex].questions[currentQuestionIndex].question}}
+            </view>
+            <view class="question-text-cn">
+              {{topics[currentTopicIndex].questions[currentQuestionIndex].questionCn}}
+            </view>
+          </view>
+          <view class="answer-timer">
+            <view class="timer-circle {{remainingTime <= 10 ? 'warning' : ''}}">
+              <view class="timer-value">{{remainingTime}}</view>
+              <view class="timer-unit">秒</view>
+            </view>
+            <view class="timer-hint">剩余作答时间</view>
+          </view>
+          <view class="recording-status">
+            <view class="recording-indicator"></view>
+            <view class="recording-text">正在录音中...</view>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 操作按钮 -->
+      <view class="actions" wx:if="{{questionState === 'answering'}}">
+        <button class="action-btn primary" bindtap="nextQuestion">
+          {{currentQuestionIndex === topics[currentTopicIndex].questions.length - 1 && 
+            currentTopicIndex === topics.length - 1 ? '完成面试' : '下一题'}}
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 结果展示 -->
+  <view class="result" wx:if="{{currentState === 'result'}}">
+    <view class="result-header">
+      <view class="result-title">面试完成</view>
+      <view class="result-subtitle">口语能力面试</view>
+    </view>
+    
+    <view class="result-summary">
+      <view class="summary-card">
+        <view class="summary-label">话题数</view>
+        <view class="summary-value">{{topics.length}}</view>
+      </view>
+      <view class="summary-card">
+        <view class="summary-label">总问题</view>
+        <view class="summary-value">{{totalQuestions}}</view>
+      </view>
+      <view class="summary-card">
+        <view class="summary-label">已完成</view>
+        <view class="summary-value completed">{{completedQuestions}}</view>
+      </view>
+      <view class="summary-card">
+        <view class="summary-label">总用时</view>
+        <view class="summary-value time">{{utils.formatTime(elapsedTime)}}</view>
+      </view>
+    </view>
+    
+    <view class="answers-review">
+      <view class="review-title">回答回顾</view>
+      <view class="topic-section-result" wx:for="{{topics}}" wx:key="id" wx:for-item="topic">
+        <view class="result-topic-header">
+          <view class="result-topic-title">{{topic.titleCn}}</view>
+          <view class="result-topic-subtitle">{{topic.title}}</view>
+        </view>
+        <view class="question-list">
+          <view 
+            class="question-item" 
+            wx:for="{{topic.questions}}" 
+            wx:key="id"
+            wx:for-item="question"
+            wx:for-index="qIndex">
+            <view class="item-number">Q{{qIndex + 1}}</view>
+            <view class="item-content">
+              <view class="item-question">{{question.question}}</view>
+              <view class="item-question-cn">{{question.questionCn}}</view>
+            </view>
+            <view class="item-action">
+              <button 
+                class="play-btn {{userAnswers[topic.id + '_' + question.id] ? '' : 'disabled'}}" 
+                bindtap="playAnswer"
+                data-topic-id="{{topic.id}}"
+                data-question-id="{{question.id}}"
+                disabled="{{!userAnswers[topic.id + '_' + question.id]}}">
+                {{userAnswers[topic.id + '_' + question.id] ? '播放' : '未答'}}
+              </button>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+    
+    <view class="result-actions">
+      <button class="result-btn primary" bindtap="goBackToTrain">返回训练中心</button>
+    </view>
+  </view>
+
+</view>
+
