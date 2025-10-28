@@ -3,6 +3,86 @@
 
 <view class="container">
   
+  <!-- 材料列表页面 -->
+  <view class="materials-list-page" wx:if="{{currentState === 'list'}}">
+    <view class="page-header">
+      <view class="header-title">口语面试训练</view>
+      <view class="header-subtitle">Interview Training</view>
+    </view>
+    
+    <!-- 统计概览 -->
+    <view class="overview-stats">
+      <view class="stat-item">
+        <view class="stat-num">{{completedMaterials}}</view>
+        <view class="stat-text">已完成话题</view>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <view class="stat-num">{{totalTopics}}</view>
+        <view class="stat-text">话题总数</view>
+      </view>
+    </view>
+    
+    <!-- 材料列表 -->
+    <view class="materials-list">
+      <view 
+        class="material-card"
+        wx:for="{{materialsList}}"
+        wx:key="id"
+        bindtap="startTraining"
+        data-material-id="{{item.id}}">
+        
+        <!-- 卡片头部 -->
+        <view class="card-header">
+          <view class="header-left">
+            <view class="material-title">{{item.title}}</view>
+            <view class="material-subtitle">{{item.question_count}}个问题 · 约{{item.duration}}分钟</view>
+          </view>
+          <view class="header-right">
+            <view class="status-badge {{item.is_completed ? 'completed' : 'incomplete'}}">
+              {{item.is_completed ? '已完成' : '未完成'}}
+            </view>
+          </view>
+        </view>
+        
+        <!-- 进度条 -->
+        <view class="progress-section">
+          <view class="progress-info">
+            <text class="progress-text">训练进度</text>
+            <text class="progress-num">{{item.completed_count}}/{{item.question_count}}</text>
+          </view>
+          <view class="progress-bar">
+            <view class="progress-fill" style="width: {{item.completion_rate}}%"></view>
+          </view>
+        </view>
+        
+        <!-- 统计数据 -->
+        <view class="stats-grid">
+          <view class="stat-item">
+            <view class="stat-value-large">{{item.topic_count}}</view>
+            <view class="stat-label-small">话题数</view>
+          </view>
+          <view class="stat-divider"></view>
+          <view class="stat-item">
+            <view class="stat-value-large">{{item.question_count}}</view>
+            <view class="stat-label-small">问题数</view>
+          </view>
+          <view class="stat-divider"></view>
+          <view class="stat-item">
+            <view class="stat-value-large">{{item.duration}}</view>
+            <view class="stat-label-small">约{{item.duration}}分钟</view>
+          </view>
+        </view>
+        
+        <!-- 点击提示 -->
+        <view class="card-footer">
+          <text class="tap-hint">点击开始训练</text>
+          <text class="arrow-icon">→</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
   <!-- 练习界面 -->
   <view class="practicing" wx:if="{{currentState === 'practicing'}}">
     <!-- 顶部信息栏 -->
@@ -44,6 +124,7 @@
           <view class="stage-indicator">
             <view class="indicator-icon"></view>
             <view class="indicator-text">考官提问中...</view>
+            <view class="audio-countdown" wx:if="{{audioRemainingTime > 0}}">{{audioRemainingTime}}s</view>
           </view>
           <view class="question-card">
             <view class="question-label">问题 {{currentQuestionIndex + 1}}</view>
@@ -56,6 +137,18 @@
           </view>
           <view class="listen-hint">
             <view class="hint-text">请仔细聆听问题</view>
+          </view>
+        </view>
+        
+        <!-- 等待阶段 -->
+        <view class="question-stage waiting" wx:elif="{{questionState === 'waiting'}}">
+          <view class="stage-indicator waiting">
+            <view class="indicator-icon waiting-icon"></view>
+            <view class="indicator-text">准备中...</view>
+          </view>
+          <view class="waiting-status">
+            <view class="waiting-count">{{waitingTime}}</view>
+            <view class="waiting-text">秒后开始作答</view>
           </view>
         </view>
         
@@ -142,15 +235,32 @@
             <view class="item-content">
               <view class="item-question">{{question.question}}</view>
               <view class="item-question-cn">{{question.questionCn}}</view>
+              
+              <!-- 音频播放进度条 -->
+              <view class="audio-progress-wrapper" wx:if="{{currentPlayingKey === topic.id + '_' + question.id}}">
+                <view class="progress-bar-container">
+                  <view class="progress-bar-bg">
+                    <view class="progress-bar-fill" style="width: {{playbackDuration > 0 ? (playbackProgress / playbackDuration * 100) : 0}}%"></view>
+                  </view>
+                  <view class="progress-time">
+                    <text class="time-current">{{utils.formatTime(playbackProgress)}}</text>
+                    <text class="time-divider">/</text>
+                    <text class="time-total">{{utils.formatTime(playbackDuration)}}</text>
+                  </view>
+                </view>
+              </view>
             </view>
             <view class="item-action">
               <button 
-                class="play-btn {{userAnswers[topic.id + '_' + question.id] ? '' : 'disabled'}}" 
+                class="play-btn {{userAnswers[topic.id + '_' + question.id] ? (currentPlayingKey === topic.id + '_' + question.id && isPlaying ? 'playing' : '') : 'disabled'}}" 
                 bindtap="playAnswer"
                 data-topic-id="{{topic.id}}"
                 data-question-id="{{question.id}}"
                 disabled="{{!userAnswers[topic.id + '_' + question.id]}}">
-                {{userAnswers[topic.id + '_' + question.id] ? '播放' : '未答'}}
+                <text wx:if="{{currentPlayingKey === topic.id + '_' + question.id && isPlaying}}">暂停</text>
+                <text wx:elif="{{currentPlayingKey === topic.id + '_' + question.id && !isPlaying}}">继续</text>
+                <text wx:elif="{{userAnswers[topic.id + '_' + question.id]}}">播放</text>
+                <text wx:else>未答</text>
               </button>
             </view>
           </view>

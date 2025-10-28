@@ -3,58 +3,65 @@
 
 <view class="container">
   
-  <!-- 状态1：选择训练模式 -->
-  <view class="mode-selection" wx:if="{{currentState === 'mode'}}">
+  <!-- 状态1：材料列表页面 -->
+  <view class="materials-list-page" wx:if="{{currentState === 'list'}}">
     <view class="page-header">
       <view class="header-title">故事复述训练</view>
-      <view class="header-subtitle">请选择训练模式</view>
+      <view class="header-subtitle">Story Retelling</view>
     </view>
     
-    <view class="mode-info">
-      <view class="info-item">
-        <view class="info-label">播放次数</view>
-        <view class="info-value">2 遍</view>
+    <!-- 统计概览 -->
+    <view class="overview-stats">
+      <view class="stat-item">
+        <view class="stat-num">{{completedMaterials}}</view>
+        <view class="stat-text">已完成材料</view>
       </view>
-      <view class="info-item">
-        <view class="info-label">播放间隔</view>
-        <view class="info-value">5 秒</view>
-      </view>
-      <view class="info-item">
-        <view class="info-label">复述时间</view>
-        <view class="info-value">5 分钟</view>
-      </view>
-    </view>
-    
-    <view class="mode-list">
-      <view class="mode-item" bindtap="selectMode" data-mode="sequential">
-        <view class="mode-icon-wrapper">
-          <view class="mode-icon">1→2→3</view>
-        </view>
-        <view class="mode-content">
-          <view class="mode-name">顺序训练</view>
-          <view class="mode-desc">按题目顺序依次练习</view>
-        </view>
-        <view class="mode-arrow">›</view>
-      </view>
-      
-      <view class="mode-item" bindtap="selectMode" data-mode="random">
-        <view class="mode-icon-wrapper">
-          <view class="mode-icon">⇄</view>
-        </view>
-        <view class="mode-content">
-          <view class="mode-name">随机训练</view>
-          <view class="mode-desc">随机打乱题目顺序</view>
-        </view>
-        <view class="mode-arrow">›</view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <view class="stat-num">{{totalQuestions}}</view>
+        <view class="stat-text">材料总数</view>
       </view>
     </view>
     
-    <view class="mode-tips">
-      <view class="tips-title">训练说明</view>
-      <view class="tips-item">• 每段录音播放两遍，两遍之间间隔5秒</view>
-      <view class="tips-item">• 播放完成后有5分钟时间准备和复述</view>
-      <view class="tips-item">• 可以录制自己的复述内容</view>
-      <view class="tips-item">• 时间到后自动进入下一题</view>
+    <!-- 题目列表 -->
+    <view class="materials-list">
+      <view 
+        class="material-card"
+        wx:for="{{materialsList}}"
+        wx:key="id"
+        bindtap="getQuestionsById"
+        data-material-id="{{item.id}}">
+        
+        <!-- 卡片头部 -->
+        <view class="card-header">
+          <view class="header-left">
+            <view class="material-title">{{item.title}}</view>
+          </view>
+          <view class="header-right">
+            <view class="status-badge {{item.is_completed ? 'completed' : 'incomplete'}}">
+              {{item.is_completed ? '已完成' : '未完成'}}
+            </view>
+          </view>
+        </view>
+        
+        <!-- 完成状态提示 -->
+        <view class="completion-status">
+          <view class="status-info">
+            <text class="status-label">{{item.is_completed ? ' 已完成' : '未测试'}}</text>
+          </view>
+        </view>
+        
+        <!-- 点击提示 -->
+        <view class="card-footer">
+          <text class="tap-hint">点击开始训练</text>
+          <text class="arrow-icon">→</text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 随机训练按钮 -->
+    <view class="random-training">
+      <button class="random-btn" bindtap="getQuestionsByRandom">随机训练</button>
     </view>
   </view>
 
@@ -85,6 +92,16 @@
     <view class="question-container" wx:if="{{questions.length > 0}}">
       <!-- 音频播放状态 -->
       <view class="audio-section">
+        <!-- 音频播放倒计时 -->
+        <view class="audio-timer" wx:if="{{showAudioPlayingTimer}}">
+          <view class="audio-timer-text">{{currentAudioPlayingTime}}s</view>
+        </view>
+        
+        <!-- 间隔倒计时 -->
+        <view class="interval-timer" wx:if="{{showIntervalTimer}}">
+          <view class="interval-timer-text">间隔：{{currentIntervalTime}}s</view>
+        </view>
+        
         <view class="audio-status waiting" wx:if="{{audioStatus === 'waiting'}}">
           <view class="status-indicator"></view>
           <view class="status-text">准备播放录音...</view>
@@ -99,7 +116,7 @@
         <view class="audio-status interval" wx:elif="{{audioStatus === 'interval'}}">
           <view class="status-indicator"></view>
           <view class="status-text">间隔中，即将播放第二遍</view>
-          <view class="status-hint">5秒后继续</view>
+          <view class="status-hint">{{currentIntervalTime}}秒后继续</view>
         </view>
         
         <view class="audio-status finished" wx:else>

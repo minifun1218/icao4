@@ -13,7 +13,7 @@
     <!-- 统计概览 -->
     <view class="overview-stats">
       <view class="stat-item">
-        <view class="stat-num">{{completedMaterials}}/{{totalMaterials}}</view>
+        <view class="stat-num">{{completedMaterials}}</view>
         <view class="stat-text">已完成材料</view>
       </view>
       <view class="stat-divider"></view>
@@ -65,17 +65,12 @@
           <view class="stat-divider"></view>
           <view class="stat-item">
             <view class="stat-value-large {{item.accuracy >= 60 ? 'success' : (item.accuracy > 0 ? 'warning' : '')}}">
-              {{item.accuracy > 0 ? item.accuracy + '%' : '-'}}
+              {{item.accuracy >= 0 ? item.accuracy + '%' : '-'}}
             </view>
             <view class="stat-label-small">准确率</view>
           </view>
           <view class="stat-divider"></view>
-          <view class="stat-item">
-            <view class="stat-value-large {{item.score >= 60 ? 'success' : (item.score > 0 ? 'warning' : '')}}">
-              {{item.score > 0 ? item.score : '-'}}
-            </view>
-            <view class="stat-label-small">得分</view>
-          </view>
+         
         </view>
         
         <!-- 点击提示 -->
@@ -117,6 +112,10 @@
         <view class="material-audio-status">
           <view class="status-icon {{!materialAudioPlayed && audioPlaying ? 'playing' : (materialAudioPlayed ? 'finished' : '')}}"></view>
           <view class="status-text-inline">材料音频</view>
+          <!-- 材料音频倒计时 -->
+          <view class="audio-timer" wx:if="{{showMaterialAudioTimer}}">
+            <view class="audio-timer-text">{{currentMaterialAudioTime}}s</view>
+          </view>
         </view>
       </view>
       
@@ -136,9 +135,10 @@
               <view class="question-audio-status-inline">
                 <view class="status-icon {{questionAudioStatus[question.id] && questionAudioStatus[question.id].playing ? 'playing' : (questionAudioStatus[question.id] && questionAudioStatus[question.id].played ? 'finished' : '')}}"></view>
                 <view class="status-text-inline">题目音频</view>
+               
               </view>
             </view>
-            <!-- 倒计时（仅当前题目显示） -->
+            <!-- 答题倒计时（仅当前题目显示） -->
             <view class="timer-container {{currentAnswerTime <= 5 ? 'warning' : ''}}" wx:if="{{showTimer && currentQuestionIndex === qIndex}}">
               <view class="timer-icon"></view>
               <view class="timer-text {{currentAnswerTime <= 5 ? 'warning' : ''}}">{{currentAnswerTime}}s</view>

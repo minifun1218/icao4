@@ -3,7 +3,92 @@
 
 <view class="container">
   
-  <!-- 练习界面 -->
+  <!-- 状态1：材料列表页面 -->
+  <view class="materials-list-page" wx:if="{{currentState === 'list'}}">
+    <view class="page-header">
+      <view class="header-title">听力简答训练</view>
+      <view class="header-subtitle">Listening Q&A Training</view>
+    </view>
+    
+    <!-- 统计概览 -->
+    <view class="overview-stats">
+      <view class="stat-item">
+        <view class="stat-num">{{completedMaterials}}</view>
+        <view class="stat-text">已完成材料</view>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <view class="stat-num">{{totalDialogues}}</view>
+        <view class="stat-text">对话总数</view>
+      </view>
+    </view>
+    
+    <!-- 材料列表 -->
+    <view class="materials-list">
+      <view 
+        class="material-card"
+        wx:for="{{materialsList}}"
+        wx:key="id"
+        bindtap="startTraining"
+        data-material-id="{{item.id}}">
+        
+        <!-- 卡片头部 -->
+        <view class="card-header">
+          <view class="header-left">
+            <view class="material-title">{{item.title}}</view>
+            <view class="material-subtitle">共{{item.dialogue_count}}段对话 · {{item.total_questions}}道题</view>
+          </view>
+          <view class="header-right">
+            <view class="status-badge {{item.is_completed ? 'completed' : 'incomplete'}}">
+              {{item.is_completed ? '已完成' : '未完成'}}
+            </view>
+          </view>
+        </view>
+        
+        <!-- 进度条 -->
+        <view class="progress-section">
+          <view class="progress-info">
+            <text class="progress-text">训练进度</text>
+            <text class="progress-num">{{item.completed_count}}/{{item.total_questions}}</text>
+          </view>
+          <view class="progress-bar">
+            <view class="progress-fill" style="width: {{item.completion_rate}} %"></view>
+          </view>
+        </view>
+        
+        <!-- 统计数据 -->
+        <view class="stats-grid">
+          <view class="stat-item">
+            <view class="stat-value-large">{{item.dialogue_count}}</view>
+            <view class="stat-label-small">对话数</view>
+          </view>
+          <view class="stat-divider"></view>
+          <view class="stat-item">
+            <view class="stat-value-large">{{item.total_questions}}</view>
+            <view class="stat-label-small">题目数</view>
+          </view>
+          <view class="stat-divider"></view>
+          <view class="stat-item">
+            <view class="stat-value-large">{{item.duration}}</view>
+            <view class="stat-label-small">约{{item.duration}}分钟</view>
+          </view>
+        </view>
+        
+        <!-- 点击提示 -->
+        <view class="card-footer">
+          <text class="tap-hint">点击开始训练</text>
+          <text class="arrow-icon">→</text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 随机训练按钮 -->
+    <view class="random-training">
+      <button class="random-btn" bindtap="startRandomTraining">随机训练</button>
+    </view>
+  </view>
+
+  <!-- 状态2：练习界面 -->
   <view class="practicing" wx:if="{{currentState === 'practicing'}}">
     <!-- 进度信息 -->
     <view class="practice-info-bar">
@@ -15,7 +100,7 @@
       <view class="info-item">
         <view class="info-label">题目进度</view>
         <view class="info-value">
-          {{currentDialogueIndex * 3 + currentQuestionIndex + (dialogueState === 'answering' ? 1 : 0)}}/{{totalQuestions}}
+          {{currentDialogueIndex + currentQuestionIndex + (dialogueState === 'answering' ? 1 : 0)}}/{{totalQuestions}}
         </view>
       </view>
       <view class="info-divider" wx:if="{{dialogueState === 'answering'}}"></view>
@@ -38,9 +123,16 @@
       </view>
       
       <view class="listening-status">
-        <view class="status-indicator active"></view>
-        <view class="status-text">正在播放对话</view>
+        <view class="status-indicator {{audioPlaying ? 'active' : ''}}"></view>
+        <view class="status-text">{{audioPlaying ? '正在播放对话' : '等待播放'}}</view>
         <view class="status-hint">请仔细聆听，对话仅播放一遍</view>
+      </view>
+      
+      <!-- 音频播放倒计时 -->
+      <view class="audio-timer" wx:if="{{audioPlaying && dialogAudioTime > 0}}">
+        <view class="timer-indicator"></view>
+        <view class="timer-text">播放中</view>
+        <view class="timer-count">{{dialogAudioTime}}秒</view>
       </view>
       
       <view class="questions-preview">
@@ -64,8 +156,9 @@
           <view class="question-label">
             问题 {{currentQuestionIndex + 1}} / {{dialogues[currentDialogueIndex].questions.length}}
           </view>
-          <view class="time-indicator {{remainingTime <= 5 ? 'warning' : ''}}">
-            {{remainingTime}}s
+          <view class="time-indicator {{isRecording && remainingTime <= 5 ? 'warning' : ''}}">
+            <text wx:if="{{isRecording}}">{{remainingTime}}s</text>
+            <text wx:else>--</text>
           </view>
         </view>
         
@@ -84,23 +177,62 @@
         </view>
       </view>
       
-      <view class="recording-status">
-        <view class="recording-indicator"></view>
-        <view class="recording-text">正在录音...</view>
-        <view class="recording-hint">请清晰回答问题</view>
+      <!-- 问题音频播放中 -->
+      <view class="audio-playing" wx:if="{{playingQuestionAudio}}">
+        <view class="audio-status">
+          <view class="audio-indicator"></view>
+          <view class="audio-text">正在播放问题</view>
+          <view class="audio-time">{{questionAudioTime}}秒</view>
+        </view>
       </view>
       
-      <view class="answer-controls">
+      <!-- 准备录音倒计时（3秒） -->
+      <view class="preparing-recording" wx:if="{{preparingToRecord}}">
+        <view class="prepare-status">
+          <view class="prepare-count">{{prepareTime}}</view>
+          <view class="prepare-text">准备录音</view>
+        </view>
+      </view>
+      
+      <!-- 正在录音 -->
+      <view class="recording-status" wx:if="{{isRecording}}">
+        <view class="recording-indicator"></view>
+        <view class="recording-text">正在录音...</view>
+        <view class="recording-time">{{remainingTime}}秒</view>
+      </view>
+      
+      <!-- 录音已完成 -->
+      <view class="recording-completed" wx:if="{{recordingFinished}}">
+        <view class="completed-indicator"></view>
+        <view class="completed-text">录音已完成</view>
+      </view>
+      
+      <!-- 操作按钮 - 正在录音 -->
+      <view class="answer-controls" wx:if="{{isRecording}}">
         <button 
           class="control-btn primary" 
           bindtap="nextQuestion">
-          {{currentQuestionIndex === dialogues[currentDialogueIndex].questions.length - 1 ? '完成本段' : '下一题'}}
+          {{currentQuestionIndex === dialogues[currentDialogueIndex].questions.length - 1 ? '完成并下一段' : '完成并下一题'}}
+        </button>
+      </view>
+      
+      <!-- 操作按钮 - 录音已完成 -->
+      <view class="answer-controls" wx:if="{{recordingFinished}}">
+        <button 
+          class="control-btn secondary" 
+          bindtap="restartRecording">
+          重新录音
+        </button>
+        <button 
+          class="control-btn primary" 
+          bindtap="nextQuestion">
+          {{currentQuestionIndex === dialogues[currentDialogueIndex].questions.length - 1 ? '下一段对话' : '下一题'}}
         </button>
       </view>
     </view>
   </view>
 
-  <!-- 结果展示 -->
+  <!-- 状态3：结果展示 -->
   <view class="result" wx:if="{{currentState === 'result'}}">
     <view class="result-header">
       <view class="result-title">训练完成</view>
@@ -146,13 +278,30 @@
               </view>
             </view>
             <view class="item-action">
+              <view class="audio-player" wx:if="{{userAnswers[dialogue.id + '_' + qIndex]}}">
+                <button 
+                  class="play-btn" 
+                  bindtap="playAnswer"
+                  data-dialogue-id="{{dialogue.id}}"
+                  data-question-index="{{qIndex}}">
+                  {{playingAudioKey === (dialogue.id + '_' + qIndex) ? '⏸ 暂停' : '▶ 播放录音'}}
+                </button>
+                <!-- 进度条 -->
+                <view class="audio-progress-container" wx:if="{{playingAudioKey === (dialogue.id + '_' + qIndex) || audioProgress[dialogue.id + '_' + qIndex]}}">
+                  <view class="audio-progress-bar">
+                    <view class="audio-progress-fill" style="width: {{audioProgress[dialogue.id + '_' + qIndex] || 0}}%"></view>
+                  </view>
+                  <view class="audio-time">
+                    <text class="time-current">{{audioCurrentTime[dialogue.id + '_' + qIndex] || '0:00'}}</text>
+                    <text class="time-total">{{audioDuration[dialogue.id + '_' + qIndex] || '0:00'}}</text>
+                  </view>
+                </view>
+              </view>
               <button 
-                class="play-btn {{userAnswers[dialogue.id + '_' + qIndex] ? '' : 'disabled'}}" 
-                bindtap="playAnswer"
-                data-dialogue-id="{{dialogue.id}}"
-                data-question-index="{{qIndex}}"
-                disabled="{{!userAnswers[dialogue.id + '_' + qIndex]}}">
-                {{userAnswers[dialogue.id + '_' + qIndex] ? '播放录音' : '未作答'}}
+                class="play-btn disabled"
+                wx:if="{{!userAnswers[dialogue.id + '_' + qIndex]}}"
+                disabled>
+                未作答
               </button>
             </view>
           </view>

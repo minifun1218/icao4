@@ -6,6 +6,9 @@ Page({
     // 当前状态：list-材料列表, practicing-答题中, result-结果展示
     currentState: 'list',
     
+    // 当前module
+    currentModuleId: null,
+
     // 材料列表（包含统计信息）
     materialsList: [],
     
@@ -41,6 +44,18 @@ Page({
     
     // 题目音频是否已播放
     questionAudioPlayed: false,
+    
+    // 材料音频播放倒计时
+    materialAudioTime: 0,  // 材料音频总时长
+    currentMaterialAudioTime: 0,  // 当前材料音频剩余时间
+    materialAudioTimerInterval: null,  // 材料音频计时器
+    showMaterialAudioTimer: false,  // 是否显示材料音频倒计时
+    
+    // 题目音频播放倒计时
+    questionAudioTime: 0,  // 题目音频总时长
+    currentQuestionAudioTime: 0,  // 当前题目音频剩余时间
+    questionAudioTimerInterval: null,  // 题目音频计时器
+    showQuestionAudioTimer: false,  // 是否显示题目音频倒计时
     
     // 答题倒计时
     answerTime: 15,
@@ -96,14 +111,25 @@ Page({
       this.data.audioManager.stop()
     }
     
-    // 清除计时器
+    // 清除所有计时器
     if (this.data.answerTimerInterval) {
       clearInterval(this.data.answerTimerInterval)
-      this.setData({
-        answerTimerInterval: null,
-        showTimer: false
-      })
     }
+    if (this.data.materialAudioTimerInterval) {
+      clearInterval(this.data.materialAudioTimerInterval)
+    }
+    if (this.data.questionAudioTimerInterval) {
+      clearInterval(this.data.questionAudioTimerInterval)
+    }
+    
+    this.setData({
+      answerTimerInterval: null,
+      showTimer: false,
+      materialAudioTimerInterval: null,
+      showMaterialAudioTimer: false,
+      questionAudioTimerInterval: null,
+      showQuestionAudioTimer: false
+    })
   },
 
   onUnload() {
@@ -123,11 +149,41 @@ Page({
       })
     })
     
+    audioManager.onCanplay(() => {
+      // 音频可以播放时，获取音频时长
+      const duration = Math.ceil(audioManager.duration)
+      console.log('音频时长:', duration)
+      
+      if (duration > 0) {
+        // 根据当前播放状态决定是材料音频还是题目音频
+        if (!this.data.materialAudioPlayed) {
+          // 材料音频
+          this.setData({
+            materialAudioTime: duration,
+            currentMaterialAudioTime: duration,
+            showMaterialAudioTimer: true
+          })
+          this.startMaterialAudioTimer()
+        } else {
+          // 题目音频
+          this.setData({
+            questionAudioTime: duration,
+            currentQuestionAudioTime: duration,
+            showQuestionAudioTimer: true
+          })
+          this.startQuestionAudioTimer()
+        }
+      }
+    })
+    
     audioManager.onEnded(() => {
       console.log('音频播放完成')
       this.setData({
         audioPlaying: false
       })
+      
+      // 清除音频倒计时
+      this.clearAudioTimers()
       
       // 标记音频已播放
       this.handleAudioEnded()
@@ -140,6 +196,9 @@ Page({
       this.setData({
         audioPlaying: false
       })
+      
+      // 清除音频倒计时
+      this.clearAudioTimers()
       
       // 即使音频加载失败，也标记为已播放
       this.handleAudioEnded()
@@ -186,6 +245,80 @@ Page({
     }
   },
   
+  // 清除音频倒计时
+  clearAudioTimers() {
+    if (this.data.materialAudioTimerInterval) {
+      clearInterval(this.data.materialAudioTimerInterval)
+    }
+    if (this.data.questionAudioTimerInterval) {
+      clearInterval(this.data.questionAudioTimerInterval)
+    }
+    this.setData({
+      materialAudioTimerInterval: null,
+      showMaterialAudioTimer: false,
+      questionAudioTimerInterval: null,
+      showQuestionAudioTimer: false
+    })
+  },
+  
+  // 开始材料音频倒计时
+  startMaterialAudioTimer() {
+    // 清除之前的计时器
+    if (this.data.materialAudioTimerInterval) {
+      clearInterval(this.data.materialAudioTimerInterval)
+    }
+    
+    const timerInterval = setInterval(() => {
+      const remaining = this.data.currentMaterialAudioTime - 1
+      
+      if (remaining <= 0) {
+        clearInterval(timerInterval)
+        this.setData({
+          materialAudioTimerInterval: null,
+          showMaterialAudioTimer: false
+        })
+        return
+      }
+      
+      this.setData({
+        currentMaterialAudioTime: remaining
+      })
+    }, 1000)
+    
+    this.setData({
+      materialAudioTimerInterval: timerInterval
+    })
+  },
+  
+  // 开始题目音频倒计时
+  startQuestionAudioTimer() {
+    // 清除之前的计时器
+    if (this.data.questionAudioTimerInterval) {
+      clearInterval(this.data.questionAudioTimerInterval)
+    }
+    
+    const timerInterval = setInterval(() => {
+      const remaining = this.data.currentQuestionAudioTime - 1
+      
+      if (remaining <= 0) {
+        clearInterval(timerInterval)
+        this.setData({
+          questionAudioTimerInterval: null,
+          showQuestionAudioTimer: false
+        })
+        return
+      }
+      
+      this.setData({
+        currentQuestionAudioTime: remaining
+      })
+    }, 1000)
+    
+    this.setData({
+      questionAudioTimerInterval: timerInterval
+    })
+  },
+  
   // 开始答题倒计时
   startAnswerTimer() {
     // 清除之前的计时器
@@ -209,9 +342,9 @@ Page({
           showTimer: false
         })
         
-        // 超时自动提交当前答案（可能为空）
+        // 超时自动提交当前答案（可能为空），设置is_timeout为true
         console.log('答题时间到，自动提交并进入下一题')
-        this.goToNextQuestion()
+        this.submitCurrentAnswerAndNext(true)
         return
       }
       
@@ -226,10 +359,11 @@ Page({
   },
   
   // 提交空答案
-  submitEmptyAnswer() {
+  submitEmptyAnswer(isTimeout = false) {
     const currentQuestions = this.data.currentQuestions
     const currentQuestionIndex = this.data.currentQuestionIndex
     const currentQuestion = currentQuestions[currentQuestionIndex]
+    const currentMaterial = this.data.currentMaterial
     
     if (!currentQuestion) {
       console.error('没有当前题目')
@@ -238,9 +372,11 @@ Page({
     
     // 调用后端API保存空答案
     api.submitListeningAnswers({
+      module_id: currentMaterial ? currentMaterial.id : null,
       question_id: currentQuestion.id,
       choice_id: null,
-      is_correct: false
+      is_correct: false,
+      is_timeout: isTimeout
     }).then((res) => {
       console.log('空答案保存成功:', res)
     }).catch((err) => {
@@ -274,7 +410,7 @@ Page({
             // score 可能为 null
             score: module.score !== null ? module.score : 0,
             // 根据 progress 判断是否完成
-            is_completed: module.progress >= 1.0,
+            is_completed: module.progress >= 100,
             display_order: module.display_order
           }))
           
@@ -288,8 +424,7 @@ Page({
           
           this.setData({
             materialsList: materialsList,
-            totalMaterials: res.data.materials_count,
-            totalQuestions: res.data.total_questions || 0,
+            totalQuestions: res.data.modules.length || 0,
             completedMaterials: completedMaterials
           })
         } else {
@@ -466,8 +601,10 @@ Page({
     }
   
     // 计算所有题目总数
-    let totalCount = allMaterials.length;
-    console.log('totalCount', totalCount);
+    let totalCount = 0;
+    allMaterials.forEach(material => {
+      totalCount += material.question_count || 0;
+    })
     const firstMaterial = allMaterials[0]
     const firstQuestion = firstMaterial.questions && firstMaterial.questions.length > 0 
       ? firstMaterial.questions[0] 
@@ -482,9 +619,7 @@ Page({
     }
     
     // 处理音频URL
-    const questionAudioUrl = firstQuestion.audio_info 
-      ? firstQuestion.audio_info.uri 
-      : (firstQuestion.audio_url || firstMaterial.audio_url)
+    const questionAudioUrl = firstQuestion.audio_url
     
     // 初始化音频播放状态
     const questionAudioStatus = {}
@@ -505,6 +640,7 @@ Page({
         audio_url: questionAudioUrl
       },
       currentState: 'practicing',
+
       userAnswers: {},
       materialAudioPlayed: false,
       questionAudioPlayed: false,
@@ -514,7 +650,6 @@ Page({
       questionAudioStatus: questionAudioStatus
     })
     
-    console.log(this.data, 'data data data')
 
     // 自动播放材料音频
     this.playMaterialAudio()
@@ -594,6 +729,9 @@ Page({
       console.error('没有材料数据')
       return
     }
+    
+    // 清除之前的音频倒计时
+    this.clearAudioTimers()
     
     let audioUrl = material.audio_url
     
@@ -706,8 +844,8 @@ Page({
         cancelText: '继续答题',
         success: (res) => {
           if (res.confirm) {
-            // 确认跳过，提交空答案
-            this.submitCurrentAnswerAndNext()
+            // 确认跳过，提交空答案，设置is_timeout为true（跳过视为超时）
+            this.submitCurrentAnswerAndNext(true)
           }
           // 取消则不做任何操作
         }
@@ -716,15 +854,25 @@ Page({
     }
     
     // 有答案，直接提交并进入下一题
-    this.submitCurrentAnswerAndNext()
+    this.submitCurrentAnswerAndNext(false)
   },
   
   // 提交当前答案并进入下一题
-  submitCurrentAnswerAndNext() {
-    // 清除倒计时
+  submitCurrentAnswerAndNext(isTimeout = false) {
+    // 清除所有倒计时
     if (this.data.answerTimerInterval) {
       clearInterval(this.data.answerTimerInterval)
     }
+    if (this.data.questionAudioTimerInterval) {
+      clearInterval(this.data.questionAudioTimerInterval)
+    }
+    
+    this.setData({
+      answerTimerInterval: null,
+      showTimer: false,
+      questionAudioTimerInterval: null,
+      showQuestionAudioTimer: false
+    })
     
     // 提交当前题目的答案
     const currentQuestions = this.data.currentQuestions
@@ -735,11 +883,11 @@ Page({
     if (userAnswer) {
       // 有答案，提交答案
       console.log('提交答案:', userAnswer)
-      this.saveAnswer(currentQuestion.id, userAnswer)
+      this.saveAnswer(currentQuestion.id, userAnswer, false)
     } else {
-      // 没有答案，提交空答案
-      console.log('提交空答案')
-      this.submitEmptyAnswer()
+      // 没有答案，提交空答案，传递isTimeout参数
+      console.log('提交空答案, isTimeout:', isTimeout)
+      this.submitEmptyAnswer(isTimeout)
     }
     
     const currentMaterialIndex = this.data.currentMaterialIndex
@@ -915,17 +1063,20 @@ Page({
   },
   
   // 保存单个答案到后端
-  saveAnswer(questionId, choiceId) {
+  saveAnswer(questionId, choiceId, isTimeout = false) {
     const currentQuestion = this.data.currentQuestion
+    const currentMaterial = this.data.currentMaterial
     
     // 判断答案是否正确
     const isCorrect = currentQuestion.choices.find(c => c.id === choiceId)?.is_correct || false
     
     // 调用后端API保存
     api.submitListeningAnswers({
+      module_id: currentMaterial ? currentMaterial.id : null,
       question_id: questionId,
       choice_id: choiceId,
-      is_correct: isCorrect
+      is_correct: isCorrect,
+      is_timeout: isTimeout
     }).then((res) => {
       console.log('答案保存成功:', res)
     }).catch((err) => {
@@ -964,7 +1115,7 @@ Page({
     
     // 调用后台API保存答题记录（批量提交）
     api.submitListeningAnswers({
-      material_id: material.id,
+      module_id: material.id,
       answers: answers
     }).then((res) => {
       console.log('答题记录保存成功:', res)
@@ -975,9 +1126,15 @@ Page({
 
   // 完成当前材料训练，返回列表
   finishMaterial() {
-    // 清除作答计时器
+    // 清除所有计时器
     if (this.data.answerTimerInterval) {
       clearInterval(this.data.answerTimerInterval)
+    }
+    if (this.data.materialAudioTimerInterval) {
+      clearInterval(this.data.materialAudioTimerInterval)
+    }
+    if (this.data.questionAudioTimerInterval) {
+      clearInterval(this.data.questionAudioTimerInterval)
     }
     
     // 停止音频
@@ -1030,7 +1187,8 @@ Page({
       }
     })
     
-    const score = totalQuestions > 0 ? Math.round((correct / totalQuestions) * 100) : 0
+    // 得分 = 准确率 = 正确数 / 已完成数
+    const score = completed > 0 ? Math.round((correct / completed) * 100) : 0
     
     return {
       completed,
@@ -1069,13 +1227,22 @@ Page({
 
   // 清理资源
   cleanup() {
-    // 清除计时器
+    // 清除所有计时器
     if (this.data.answerTimerInterval) {
       clearInterval(this.data.answerTimerInterval)
-      this.setData({
-        answerTimerInterval: null
-      })
     }
+    if (this.data.materialAudioTimerInterval) {
+      clearInterval(this.data.materialAudioTimerInterval)
+    }
+    if (this.data.questionAudioTimerInterval) {
+      clearInterval(this.data.questionAudioTimerInterval)
+    }
+    
+    this.setData({
+      answerTimerInterval: null,
+      materialAudioTimerInterval: null,
+      questionAudioTimerInterval: null
+    })
     
     // 停止并销毁音频管理器
     if (this.data.audioManager) {

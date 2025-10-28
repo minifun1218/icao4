@@ -1,10 +1,267 @@
 /* pages/listening-qa/listening-qa.wxss */
 page {
-  background-color: #f5f5f5;
+  background: linear-gradient(180deg, #f0f7ff 0%, #f5f5f5 30%);
 }
 
 .container {
   min-height: 100vh;
+}
+
+/* ==================== 材料列表页面 ==================== */
+.materials-list-page {
+  padding: 0 40rpx 60rpx;
+  min-height: 100vh;
+}
+
+.page-header {
+  padding: 60rpx 0 48rpx;
+  text-align: center;
+  position: relative;
+}
+
+.header-title {
+  font-size: 56rpx;
+  font-weight: 700;
+  background: linear-gradient(135deg, #52c41a 0%, #73d13d 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 16rpx;
+  letter-spacing: 2rpx;
+}
+
+.header-subtitle {
+  font-size: 28rpx;
+  color: #999;
+  font-weight: 400;
+  letter-spacing: 4rpx;
+}
+
+/* 统计概览 */
+.overview-stats {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(135deg, #52c41a 0%, #73d13d 100%);
+  border-radius: 20rpx;
+  padding: 48rpx 32rpx;
+  margin-bottom: 32rpx;
+  box-shadow: 0 8rpx 24rpx rgba(82, 196, 26, 0.25);
+}
+
+.overview-stats .stat-item {
+  flex: 1;
+  text-align: center;
+}
+
+.stat-divider {
+  width: 1rpx;
+  height: 60rpx;
+  background: rgba(255, 255, 255, 0.3);
+  margin: 0 32rpx;
+}
+
+.stat-num {
+  font-size: 48rpx;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 12rpx;
+  line-height: 1;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.1);
+}
+
+.stat-text {
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 500;
+}
+
+/* 材料列表 */
+.materials-list {
+  margin-bottom: 32rpx;
+}
+
+.material-card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 0;
+  margin-bottom: 24rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  transition: all 0.3s;
+  border: 2rpx solid transparent;
+}
+
+.material-card:active {
+  transform: translateY(-4rpx);
+  box-shadow: 0 8rpx 24rpx rgba(82, 196, 26, 0.15);
+  border-color: #52c41a;
+}
+
+/* 卡片头部 */
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 32rpx 32rpx 24rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.header-left {
+  flex: 1;
+}
+
+.material-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #222;
+  margin-bottom: 8rpx;
+  letter-spacing: 0.5rpx;
+}
+
+.material-subtitle {
+  font-size: 26rpx;
+  color: #999;
+}
+
+.header-right {
+  margin-left: 16rpx;
+}
+
+.status-badge {
+  font-size: 24rpx;
+  padding: 8rpx 20rpx;
+  border-radius: 24rpx;
+  font-weight: 500;
+}
+
+.status-badge.completed {
+  color: #52c41a;
+  background: linear-gradient(135deg, #f6ffed 0%, #d9f7be 100%);
+  border: 1rpx solid #b7eb8f;
+}
+
+.status-badge.incomplete {
+  color: #666;
+  background: #f5f5f5;
+  border: 1rpx solid #e8e8e8;
+}
+
+/* 进度条区域 */
+.progress-section {
+  padding: 24rpx 32rpx;
+  background: #fafafa;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.progress-text {
+  font-size: 26rpx;
+  color: #666;
+}
+
+.progress-num {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #52c41a;
+}
+
+.progress-bar {
+  height: 12rpx;
+  background: #e8e8e8;
+  border-radius: 6rpx;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #52c41a 0%, #73d13d 100%);
+  border-radius: 6rpx;
+  transition: width 0.5s ease;
+}
+
+/* 统计数据网格 */
+.stats-grid {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 32rpx 24rpx 24rpx;
+}
+
+.stat-item {
+  flex: 1;
+  text-align: center;
+}
+
+.stat-value-large {
+  font-size: 48rpx;
+  font-weight: 600;
+  color: #333;
+  line-height: 1.2;
+  margin-bottom: 8rpx;
+}
+
+.stat-label-small {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.stat-divider {
+  width: 1rpx;
+  height: 48rpx;
+  background: #e8e8e8;
+  margin: 0 8rpx;
+}
+
+/* 卡片底部 */
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 32rpx;
+  background: linear-gradient(135deg, #f6ffed 0%, #d9f7be 100%);
+  border-top: 1rpx solid #b7eb8f;
+}
+
+.tap-hint {
+  font-size: 26rpx;
+  color: #52c41a;
+  font-weight: 500;
+}
+
+.arrow-icon {
+  font-size: 32rpx;
+  color: #52c41a;
+  font-weight: bold;
+}
+
+/* 随机训练按钮 */
+.random-training {
+  padding: 20rpx 0 40rpx;
+}
+
+.random-btn {
+  width: 100%;
+  height: 104rpx;
+  line-height: 74rpx;
+  background: linear-gradient(135deg, #52c41a 0%, #73d13d 100%);
+  color: #fff;
+  font-size: 36rpx;
+  font-weight: 600;
+  border: none;
+  border-radius: 20rpx;
+  box-shadow: 0 8rpx 24rpx rgba(82, 196, 26, 0.3);
+  transition: all 0.3s;
+  letter-spacing: 2rpx;
+}
+
+.random-btn:active {
+  transform: translateY(-2rpx);
+  box-shadow: 0 12rpx 32rpx rgba(82, 196, 26, 0.4);
 }
 
 /* ==================== 练习界面 ==================== */
@@ -320,29 +577,6 @@ page {
   color: #999;
 }
 
-.answer-controls {
-  padding: 20rpx 0;
-}
-
-.control-btn {
-  width: 100%;
-  height: 88rpx;
-  line-height: 88rpx;
-  border: none;
-  border-radius: 12rpx;
-  font-size: 32rpx;
-}
-
-.control-btn.primary {
-  background: #52c41a;
-  color: #fff;
-  font-weight: 500;
-}
-
-.control-btn:active {
-  opacity: 0.8;
-}
-
 /* ==================== 结果展示 ==================== */
 .result {
   padding: 40rpx 30rpx;
@@ -489,25 +723,74 @@ page {
 }
 
 .item-action {
-  text-align: right;
+  width: 100%;
+  margin-top: 16rpx;
+}
+
+.audio-player {
+  width: 100%;
 }
 
 .play-btn {
-  padding: 12rpx 32rpx;
-  background: #52c41a;
+  width: 100%;
+  padding: 16rpx 32rpx;
+  background: linear-gradient(135deg, #52c41a 0%, #73d13d 100%);
   color: #fff;
   border: none;
-  border-radius: 24rpx;
-  font-size: 26rpx;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  box-shadow: 0 2rpx 8rpx rgba(82, 196, 26, 0.25);
+  transition: all 0.3s;
 }
 
 .play-btn.disabled {
   background: #f5f5f5;
   color: #bbb;
+  box-shadow: none;
 }
 
 .play-btn:active:not(.disabled) {
-  opacity: 0.8;
+  opacity: 0.9;
+  transform: translateY(-1rpx);
+  box-shadow: 0 4rpx 12rpx rgba(82, 196, 26, 0.35);
+}
+
+/* 音频进度条 */
+.audio-progress-container {
+  margin-top: 16rpx;
+  padding: 0 8rpx;
+}
+
+.audio-progress-bar {
+  height: 6rpx;
+  background: #e8e8e8;
+  border-radius: 3rpx;
+  overflow: hidden;
+  margin-bottom: 8rpx;
+}
+
+.audio-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #52c41a 0%, #73d13d 100%);
+  border-radius: 3rpx;
+  transition: width 0.1s linear;
+}
+
+.audio-time {
+  display: flex;
+  justify-content: space-between;
+  font-size: 22rpx;
+  color: #999;
+}
+
+.time-current {
+  color: #52c41a;
+  font-weight: 500;
+}
+
+.time-total {
+  color: #999;
 }
 
 .result-actions {
@@ -531,5 +814,211 @@ page {
 
 .result-btn:active {
   opacity: 0.8;
+}
+
+/* ==================== 音频播放倒计时 ==================== */
+.audio-timer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  padding: 32rpx;
+  background: #e6f7ff;
+  border-radius: 8rpx;
+  margin-bottom: 24rpx;
+}
+
+.timer-indicator {
+  width: 16rpx;
+  height: 16rpx;
+  background: #1890ff;
+  border-radius: 50%;
+  animation: pulse 1.5s infinite;
+}
+
+.timer-text {
+  font-size: 28rpx;
+  color: #1890ff;
+  font-weight: 500;
+}
+
+.timer-count {
+  font-size: 32rpx;
+  color: #1890ff;
+  font-weight: 600;
+}
+
+/* ==================== 问题音频播放 ==================== */
+.audio-playing {
+  padding: 24rpx 0;
+}
+
+.audio-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  padding: 32rpx;
+  background: #e6f7ff;
+  border-radius: 8rpx;
+}
+
+.audio-indicator {
+  width: 16rpx;
+  height: 16rpx;
+  background: #1890ff;
+  border-radius: 50%;
+  animation: pulse 1.5s infinite;
+}
+
+.audio-text {
+  font-size: 28rpx;
+  color: #1890ff;
+  font-weight: 500;
+}
+
+.audio-time {
+  font-size: 32rpx;
+  color: #1890ff;
+  font-weight: 600;
+}
+
+/* ==================== 准备录音倒计时 ==================== */
+.preparing-recording {
+  padding: 24rpx 0;
+}
+
+.prepare-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20rpx;
+  padding: 40rpx;
+  background: #fff9e6;
+  border-radius: 8rpx;
+}
+
+.prepare-count {
+  width: 80rpx;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffc107;
+  color: #fff;
+  font-size: 48rpx;
+  font-weight: 700;
+  border-radius: 50%;
+  animation: pulse 1.5s infinite;
+}
+
+.prepare-text {
+  font-size: 28rpx;
+  color: #ffc107;
+  font-weight: 500;
+}
+
+/* ==================== 录音状态 ==================== */
+.recording-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  padding: 32rpx;
+  background: #fff1f0;
+  border-radius: 8rpx;
+  margin: 24rpx 0;
+}
+
+.recording-indicator {
+  width: 16rpx;
+  height: 16rpx;
+  background: #ff4d4f;
+  border-radius: 50%;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  0%, 50% {
+    opacity: 1;
+  }
+  51%, 100% {
+    opacity: 0.3;
+  }
+}
+
+.recording-text {
+  font-size: 28rpx;
+  color: #ff4d4f;
+  font-weight: 500;
+}
+
+.recording-time {
+  font-size: 32rpx;
+  color: #ff4d4f;
+  font-weight: 600;
+}
+
+/* ==================== 录音完成状态 ==================== */
+.recording-completed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  padding: 32rpx;
+  background: #f6ffed;
+  border-radius: 8rpx;
+  margin: 24rpx 0;
+}
+
+.completed-indicator {
+  width: 16rpx;
+  height: 16rpx;
+  background: #52c41a;
+  border-radius: 50%;
+}
+
+.completed-text {
+  font-size: 28rpx;
+  color: #52c41a;
+  font-weight: 500;
+}
+
+/* ==================== 操作按钮优化 ==================== */
+.answer-controls {
+  padding: 20rpx 30rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.control-btn {
+  width: 100%;
+  height: 96rpx;
+  line-height: 96rpx;
+  border: none;
+  border-radius: 16rpx;
+  font-size: 34rpx;
+  transition: all 0.3s;
+}
+
+.control-btn.primary {
+  background: linear-gradient(135deg, #52c41a 0%, #73d13d 100%);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 8rpx 20rpx rgba(82, 196, 26, 0.3);
+}
+
+.control-btn.secondary {
+  background: #fff;
+  color: #52c41a;
+  font-weight: 500;
+  border: 2rpx solid #52c41a;
+}
+
+.control-btn:active {
+  opacity: 0.9;
+  transform: translateY(-2rpx);
+  box-shadow: 0 4rpx 16rpx rgba(82, 196, 26, 0.4);
 }
 

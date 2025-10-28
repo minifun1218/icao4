@@ -203,10 +203,63 @@ const getTerminologyList = (themeId) => request.get(`/term/theme/${themeId}`)
 // 获取术语详情
 const getTerminologyDetail = (id) => request.get(`/term/${id}`)
 
-
-
 // 标记术语为已掌握
 const markTerminologyMastered = (id, mastered) => request.post('/term/mark/', { id, mastered })
+
+/**
+ * ==================== 故事复述训练 ====================
+ */
+
+// 查看所有故事复述题目
+const getAllStoryQuestions = () => request.get('/story/questions/all/')
+
+// 获取指定id下的所有故事题目
+const getStoryQuestionsById = (id) => request.get('/story/questions', {id})
+
+// 随机获取一个故事题目
+const getStoryQuestionsByRandom = () => request.get('/story/questions?mode=random')
+
+// 提交故事复述答案
+const submitStoryAnswers = (data) => request.post('/story/submit/', data)
+
+/**
+ * ==================== 听力简答训练 ====================
+ */
+const getAllLsaQuestions = () => request.get('/lsa/questions/all/')
+
+// 获取指定id下的所有听力简答题目
+const getLsaQuestionsById = (id) => request.get('/lsa/questions', {id})
+
+// 随机获取一个听力简答题目
+const getLsaQuestionsByRandom = () => request.get('/lsa/questions?mode=random')
+
+// 提交听力简答答案
+const submitLsaAnswers = (data) => request.post('/lsa/submit/', data)
+
+
+/**
+ * ==================== 模拟通话训练 ====================
+ */
+const getAllSimulationQuestions = () => request.get('/atc/questions/all/')
+
+const getSimulationQuestionsById = (id) => request.get('/atc/questions', {id})
+
+const getSimulationQuestionsByRandom = () => request.get('/atc/questions?mode=random')
+
+const submitSimulationAnswers = (data) => request.post('/atc/submit/', data)
+
+
+/**
+ * ==================== OPI训练 ====================
+ */
+
+const getAllOpiQuestions = () => request.get('/opi/questions/all/')
+
+const getOpiQuestionsById = (id) => request.get('/opi/questions', { id })
+
+const getOpiQuestionsByRandom = () => request.get('/opi/questions?mode=random')
+
+const submitOpiAnswers = (data) => request.post('/opi/submit/', data)
 
 module.exports = {
   // 认证
@@ -287,5 +340,29 @@ module.exports = {
   getTerminologyDetail,
   markTerminologyMastered,
   
+  // 故事复述训练
+  getAllStoryQuestions,
+  getStoryQuestionsById,
+  getStoryQuestionsByRandom,
+  submitStoryAnswers,
+  
+  // 听力简答训练
+  getAllLsaQuestions,
+  getLsaQuestionsById,
+  getLsaQuestionsByRandom,
+  submitLsaAnswers,
+
+  // 模拟通话训练
+  getAllSimulationQuestions,
+  getSimulationQuestionsById,
+  getSimulationQuestionsByRandom,
+  submitSimulationAnswers,
+
+  // OPI训练
+  getAllOpiQuestions,
+  getOpiQuestionsById,
+  getOpiQuestionsByRandom,
+  submitOpiAnswers,
+
 }
 

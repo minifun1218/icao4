@@ -3,6 +3,86 @@
 
 <view class="container">
   
+  <!-- 材料列表页面 -->
+  <view class="materials-list-page" wx:if="{{currentState === 'list'}}">
+    <view class="page-header">
+      <view class="header-title">模拟通话训练</view>
+      <view class="header-subtitle">Simulation Training</view>
+    </view>
+    
+    <!-- 统计概览 -->
+    <view class="overview-stats">
+      <view class="stat-item">
+        <view class="stat-num">{{completedMaterials}}</view>
+        <view class="stat-text">已完成场景</view>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <view class="stat-num">{{totalScenarios}}</view>
+        <view class="stat-text">场景总数</view>
+      </view>
+    </view>
+    
+    <!-- 材料列表 -->
+    <view class="materials-list">
+      <view 
+        class="material-card"
+        wx:for="{{materialsList}}"
+        wx:key="id"
+        bindtap="startTraining"
+        data-material-id="{{item.id}}">
+        
+        <!-- 卡片头部 -->
+        <view class="card-header">
+          <view class="header-left">
+            <view class="material-title">{{item.title}}</view>
+            <view class="material-subtitle">{{item.airport}} ({{item.airportCode}}) · {{item.round_count}}个回合</view>
+          </view>
+          <view class="header-right">
+            <view class="status-badge {{item.is_completed ? 'completed' : 'incomplete'}}">
+              {{item.is_completed ? '已完成' : '未完成'}}
+            </view>
+          </view>
+        </view>
+        
+        <!-- 进度条 -->
+        <view class="progress-section">
+          <view class="progress-info">
+            <text class="progress-text">训练进度</text>
+            <text class="progress-num">{{item.completed_count}}/{{item.round_count}}</text>
+          </view>
+          <view class="progress-bar">
+            <view class="progress-fill" style="width: {{item.completion_rate}}%"></view>
+          </view>
+        </view>
+        
+        <!-- 统计数据 -->
+        <view class="stats-grid">
+          <view class="stat-item">
+            <view class="stat-value-large">{{item.scenario_count}}</view>
+            <view class="stat-label-small">场景数</view>
+          </view>
+          <view class="stat-divider"></view>
+          <view class="stat-item">
+            <view class="stat-value-large">{{item.round_count}}</view>
+            <view class="stat-label-small">回合数</view>
+          </view>
+          <view class="stat-divider"></view>
+          <view class="stat-item">
+            <view class="stat-value-large">{{item.duration}}</view>
+            <view class="stat-label-small">约{{item.duration}}分钟</view>
+          </view>
+        </view>
+        
+        <!-- 点击提示 -->
+        <view class="card-footer">
+          <text class="tap-hint">点击开始训练</text>
+          <text class="arrow-icon">→</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
   <!-- 练习界面 -->
   <view class="practicing" wx:if="{{currentState === 'practicing'}}">
     <!-- 顶部信息栏 -->
@@ -26,21 +106,21 @@
       <view class="scenario-section">
         <view class="section-title">场景信息</view>
         <view class="scenario-info">
-          <view class="scenario-item">
+          <!-- 机场信息 -->
+          <view class="scenario-item" wx:if="{{airportInfo.name}}">
             <view class="item-label">机场</view>
-            <view class="item-value">{{scenario.airport}} ({{scenario.airportCode}})</view>
+            <view class="item-value">{{airportInfo.name}} <text wx:if="{{airportInfo.code}}">({{airportInfo.code}})</text></view>
           </view>
-          <view class="scenario-item">
-            <view class="item-label">跑道</view>
-            <view class="item-value">{{scenario.runway}}</view>
+          
+          <!-- 动态场景信息键值对 -->
+          <view class="scenario-item" wx:for="{{scenarioInfo}}" wx:key="label">
+            <view class="item-label">{{item.label}}</view>
+            <view class="item-value">{{item.value}}</view>
           </view>
-          <view class="scenario-item">
-            <view class="item-label">天气</view>
-            <view class="item-value">{{scenario.weather}}</view>
-          </view>
-          <view class="scenario-item">
-            <view class="item-label">风向风速</view>
-            <view class="item-value">{{scenario.wind}}</view>
+          
+          <!-- 如果没有场景信息，显示提示 -->
+          <view class="scenario-item" wx:if="{{scenarioInfo.length === 0 && !airportInfo.name}}">
+            <view class="item-value" style="color: #999; text-align: center;">暂无场景信息</view>
           </view>
         </view>
       </view>
@@ -80,6 +160,7 @@
           <view class="stage-indicator pilot">
             <view class="indicator-icon"></view>
             <view class="indicator-text">飞行员发言中...</view>
+            <view class="audio-countdown" wx:if="{{audioRemainingTime > 0}}">{{audioRemainingTime}}s</view>
           </view>
           <view class="comm-message pilot-message">
             <view class="message-label">飞行员</view>
@@ -97,6 +178,18 @@
           <view class="comm-message prompt-message">
             <view class="message-label">提示</view>
             <view class="message-content">{{rounds[currentRoundIndex].promptMessage}}</view>
+          </view>
+        </view>
+        
+        <!-- 等待阶段 -->
+        <view class="comm-stage" wx:elif="{{isWaiting}}">
+          <view class="stage-indicator waiting">
+            <view class="indicator-icon waiting-icon"></view>
+            <view class="indicator-text">准备中...</view>
+          </view>
+          <view class="waiting-status">
+            <view class="waiting-count">{{waitingTime}}</view>
+            <view class="waiting-text">秒后开始</view>
           </view>
         </view>
         
@@ -125,7 +218,7 @@
       <!-- 操作按钮 -->
       <view class="actions" wx:if="{{roundState === 'answering'}}">
         <button class="action-btn primary" bindtap="nextRound">
-          {{currentRoundIndex === rounds.length - 1 ? '完成训练' : '下一回合'}}
+          {{currentRoundIndex === rounds.length - 1 ? '停止录音并完成' : '停止录音并下一题'}}
         </button>
       </view>
     </view>
